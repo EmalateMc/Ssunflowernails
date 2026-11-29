@@ -1,0 +1,5 @@
+Flask
+python-dotenv
+Pillow
+tzdata
+gunicorn; platform_system != "Windows"
