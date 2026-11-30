@@ -1,0 +1,1 @@
+{"deploy":{"startCommand":"gunicorn -c gunicorn.conf.py app:app","healthcheckPath":"/health","healthcheckTimeout":120,"restartPolicyType":"ON_FAILURE","restartPolicyMaxRetries":10}}

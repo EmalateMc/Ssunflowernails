@@ -1,0 +1,13 @@
+TWILIO — modo de prueba
+1. En Railway > Variables agrega TWILIO_MODE=trial, TWILIO_ACCOUNT_SID y TWILIO_AUTH_TOKEN de tu consola.
+2. TWILIO_WHATSAPP_FROM debe ser el número emisor de la prueba, con whatsapp:+... (en tu pantalla: whatsapp:+17372212163).
+3. TWILIO_TEST_TO: tu número verificado en formato internacional (solo dígitos, 569...).
+4. TWILIO_TEST_CONTENT_SID: copia el valor completo HX... de ContentSid en la solicitud de prueba de Twilio; no copies el token a GitHub. La prueba utiliza únicamente la plantilla predefinida sin variables.
+5. PUBLIC_BASE_URL=https://ssunflowernails.up.railway.app (si ese sigue siendo tu dominio).
+6. Redespliega y entra como admin en /gestion-admin/conexiones. Presiona Enviar mensaje de prueba. Revisa Messaging Logs y el celular.
+En trial las reservas se guardan pero las notificaciones reales quedan pendientes para evitar consumir pruebas o enviar contenido engañoso.
+
+PRODUCCIÓN
+Actualiza la cuenta, registra un emisor WhatsApp aprobado y crea/obtén aprobación de las ocho plantillas de utilidad en Twilio Content Template Builder. Meta sigue aplicando sus requisitos. Usa el Content SID HX... de cada plantilla en TWILIO_CONTENT_NEW, CONFIRMED, CANCELLED, REMINDER, CHANGE_REQUESTED, CANCEL_REQUESTED, CHANGE_APPROVED, REQUEST_REJECTED (prefijo TWILIO_CONTENT_ en todas).
+Cada plantilla debe tener exactamente dos variables: {{1}} detalles de reserva y gestión, {{2}} enlace de calendario. Por ejemplo: Hola, información de tu cita en Ssunflowernails: {{1}}. Consulta tu calendario aquí: {{2}}. Gracias por preferirnos. La aprobación depende de WhatsApp; ajusta el texto si se requiere. El código envía ambas variables como texto en una sola línea. Los enlaces no son botones nativos. Las cancelaciones incluyen un enlace general al calendario.
+Configura OWNER_WA con el número receptor de la administradora, distinto del emisor. Configura el nuevo TWILIO_WHATSAPP_FROM. Antes de cambiar TWILIO_MODE=production revisa la cola: avisos acumulados durante pruebas podrían enviarse al activar producción. Usa reservas de prueba separadas o limpia la cola obsoleta con respaldo y revisión manual. No enviar mensajes sin consentimiento. Revisa costos y límites.
