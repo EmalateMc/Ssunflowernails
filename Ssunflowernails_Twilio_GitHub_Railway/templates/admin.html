@@ -74,72 +74,356 @@
             <form method="post" action="/gestion-admin/solicitudes"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="action" value="policy"><label>Anticipación mínima (horas)<input type="number" name="hours" min="0" max="168" value="{{ cutoff_hours }}" required></label><button>Guardar política</button></form>
             <h2>Solicitudes de clientas</h2>
             {% for r in requests %}<article><strong>{{ r.name }} · {{ 'Cambio de horario' if r.kind=='change' else 'Cancelación' }}</strong><p>Actual: {{ r.old_day }} {{ r.old_hour }}</p>{% if r.kind=='change' %}<p>Solicitado: {{ r.day }} {{ r.hour }}</p>{% endif %}<p>Motivo: {{ r.reason or 'Sin motivo' }}</p><form method="post" action="/gestion-admin/solicitudes"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ r.id }}"><label>Respuesta o motivo (opcional)<textarea name="reason" maxlength="180"></textarea></label><button name="action" value="approve" onclick="return confirm('¿Aprobar solicitud?')">Aprobar</button> <button name="action" value="reject">Rechazar</button></form></article>{% else %}<p>No hay solicitudes pendientes.</p>{% endfor %}
-            <h2>Reservas</h2>
 
-            {% for b in bookings %}
+        <!-- AGENDA MENSUAL SSUNFLOWERNAILS -->
+        {% set nombres = [
+        'Enero', 'Febrero', 'Marzo',
+        'Abril', 'Mayo', 'Junio',
+        'Julio', 'Agosto', 'Septiembre',
+        'Octubre', 'Noviembre', 'Diciembre'
+        ] %}
 
-                <article>
+        { % set agenda = namespace(meses=[]) %}
 
-                    <strong>
-                        {{ b.day }} · {{ b.hour }} · {{ b.service }}
-                    </strong>
+        { % for b un bookings %}
+            { % if b.day[:7] not in agenda.meses %}
+                { % set agenda.meses = agenda.meses + [b.day[:7]] %}
+            { % endif %}
+        {% endfor % }
 
-                    <p>
-                        {{ b.name }} ·
-                        {{ b.phone }} ·
-                        
-                        {{ b.notes }}
-                    </p>
+        <div class="agenda-admin" id="agenda-admin">
+            
+             <!-- PANTALLA PRINCIPAL: LIBRETAS MENSUALES -->
+            <div id="agenda-portadas">
+                <h2>Agenda Por Mes</h2>
 
-                    <p><a href="{{ calendar_url(b) }}" target="_blank" rel="noopener noreferrer">Agregar a Google Calendar</a></p>
-                    <p><a href="{{ management_url(b) }}" target="_blank" rel="noreferrer">Enlace privado de la clienta</a></p><div class="attachment-panel">
-                        <strong>Comprobante de abono</strong>
-                        {% if b.receipt %}<p><a href="{{ url_for('attachment',filename=b.receipt) }}" target="_blank" rel="noopener">Ver comprobante</a></p>{% else %}<p>Reserva anterior sin comprobante.</p>{% endif %}
-                        <strong>Referencias de uñas</strong><div class="reference-preview">{% for file in b.references_json|decode_refs %}<a href="{{ url_for('attachment',filename=file) }}" target="_blank" rel="noopener"><img src="{{ url_for('attachment',filename=file) }}" alt="Referencia de uñas" loading="lazy"></a>{% else %}<p>Sin imágenes.</p>{% endfor %}</div>
+                <p>
+                    Selecciona una libreta para revisar tus reservas.
+                </p>
+
+                 <!-- ESTADISTICAS GENERALES -->
+                <div class="agenda-stats">
+                    <div>
+                        <span>Total de Reservas</span>
+                        <strong>{{ bookings|Length }}</strong>
                     </div>
-                    <p>Estado: {{ 'Confirmada' if b.status == 'confirmed' else 'Pendiente' }}</p>
-                    {% if b.status == 'pending' %}
-                    <form method="post" action="/manage">
-                    <input type="hidden" name="csrf" value="{{ csrf() }}">
-                    <input type="hidden" name="action" value="confirm">
-                    <input type="hidden" name="id" value="{{ b.id }}">
-                    <button>Confirmar reserva</button></form>
-                    {% endif %}
-                    <!-- Cancelar reserva -->
 
-                    <form method="post" action="/manage">
+                    <div>
+                        <span>Pendientes</span>
+                        <strong>
+                            {{ bookings |selecttr('status', 'equalto','pending')|list|length }}
+                        </strong>
+                    </div>
 
-                        <input
-                            type="hidden"
-                            name="csrf"
-                            value="{{ csrf() }}"
-                        >
+                    <div>
+                        <span>Confirmadas</span>
+                        <strong>
+                            {{ bookings|selectattr('status', 'equalto','confirmed')|list|length }}
+                        </strong>
+                    </div>
+                </div>
 
-                        <input
-                            type="hidden"
-                            name="action"
-                            value="cancel"
-                        >
+                <!-- PORTADAS DE LOS MESES -->
+                <div class="agenda-month-grid">
+                    { % for mes in agenda.meses %}
+                        { % set grupo = namespace(citas=[]) %}
+                        { % set b in bookings if b.day[:7] == mes %}
+                            { % set grupo.citas = grupo.citas + [b] %}
+                        { % endfor %}
 
-                        <input
-                            type="hidden"
-                            name="id"
-                            value="{{ b.id }}"
-                        >
+                        <a class="agenda-cover"
+                            href="#agenda-{{ mes }}"
+                            data-agenda-open="{{ mes}}">
 
-                        <button onclick="return confirm('¿Cancelar esta reserva?')">
-                            Cancelar
-                        </button>
+                            <div class="agenda-cover-art">
+                                <span class="agenda rings"
+                                    aria-hidden="true"></span>
+                                <span class=""agenda-flower
+                                    aria-hidden="true">*</span>
+                                <div class="agenda-cover-label">
+                                    AGENGDA
+                                    <strong>
+                                        {{ nombres[(mes[5:7]|int)-1] }}
+                                    </strong>
 
-                    </form>
+                                    {{ mes[:4] }}
+                                </div>
+                            </div>
 
-                </article>
+                            <div class="agenda-cover-info">
+                                <strong>
+                                    {{ grupo.citas|length }} reservas
+                                </strong>
+                                <span>
+                                    {{
+                            grupo.citas|selectattr('status','equalto','pending')|list|length }}
+                            pendientes ·
+                            {{
+                            grupo.citas|selectattr('status','equalto','confirmed')|list|length }}
+                            confirmadas
+                                </span>
 
-            {% else %}
+                                <span class="agenda-action">
+                                    Ver agenda ->
+                                </span>
+                            </div>
+                        </a>
 
-                <p>No hay reservas.</p>
+                    { % else %}
+                        <p>No hay reservas registradas.</p>
+                    { % endfor %}
+                </div>
+            </div>
 
-            {% endfor %}
+            <!-- PANTALLA INTERIOR DE CADA MES -->
+
+            { % for mes in agenda.meses % }
+                {% for b in bookings if b.day[:7] == mes %}
+                    {% set grupo.citas = grupo.citas + [b] %}
+            { % endfor %}
+
+            <div class="agenda-month"
+                id="agenda-{{ mes }}"
+                data-agenda-month={{ mes }}">
+
+                <a class="agenda-back"
+                    href="#agenda-admin"
+                    data-agenda-back>
+
+                    <- Volver a las Libretas
+                </a>
+
+                <h2>
+                    Agenda de
+                    {{ nombres[(mes[5:7]|int)-1]|lowe }}
+                    {{ mes[:4] }}
+                </h2>
+
+                <!-- ESTADISTICAS DEL MES -->
+                <div class="agenda-stats">
+                    <div>
+                        <span>Citas del Mes</span>
+                        <strong>{{ grupo.citas|length }}</strong>
+                    </div>
+
+                    <div>
+                        <span>Pendientes</span>
+                        <strong>
+                            grupo.citas|selectattr('status','equalto','pending')|list|length }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Confirmadas</span>
+                        <strong>
+                            grupo.citas|selectattr('status', 'equalto'. 'confirmed')|list|length }}
+                        </strong>
+                    </div>
+                </div>
+
+                <!-- AGRUPAR RESERVAS POR DIA -->
+                <h3 class="agenda-day">
+                    {{ dia.grouper[8:10]|int }}
+                    de
+                    {{ nombres[mes[5:7]|int)-1]|lowe }}
+                </h3>
+
+                <div class="agenda-book-grid">
+                    {% for b in dia.list|sort(attribute='hour') %}
+
+                    <!-- LIBRETA INDIVIDUAL -->
+                    <article class="agenda-book">
+                        <span class="agenda-rings"
+                            aria-hidden="true"></span>
+
+                        <!-- ESTADO -->
+                        <span class="agenda-status {{ 'is-confirmed' if b.status == 'confirmed' else 'is-pending' }}">
+                            {{ 'Confirmada' if b.status == 'confirmed' else 'Pendiente' }}
+                        </span>
+
+                        <!-- DATOS DE LA CLIENTA -->
+                        <h4>{{ b.name }}</h4>
+                        <p class="agenda-time">
+                            {{ b.hour }} hrs. · {{ b.service }}
+                        </p>
+
+                        <p>
+                            WhatsApp: {{ b.phone }}
+                        </p>
+
+                        {% if b.notes %}
+
+                        <p class="agenda-notes">
+                            {{ b.notes }}
+                        </p>
+
+                        {% endif %}
+
+                        <!-- DETALLES DE LA RESERVA -->
+                        <details class="agenda-details">
+                            <summary>
+                                Ver abono, referencias y enlaces
+                            </summary>
+
+                            <!-- GOOGLE CALENDAR -->
+                            <p>
+                                <a href="{{ calendar_url(b) }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer">
+
+                                    Agregar a Google Calendar ↗
+                                </a>
+                            </p>
+
+                            <!-- ENLACE PRIVADO -->
+                            <p>
+                                <a href="{{ management_url(b) }}"
+                                    target="_blank"
+                                    rel="noreferrer">
+
+                                    Enlace privado de la clienta ↗
+                                </a>
+                            </p>
+
+                            <!-- COMPROBANTE -->    
+
+                            <strong>Comprobante de Abono</strong>
+                            { % if b.receipt %}
+
+                            <p>
+                                <a href="{{ url_for('attachment', filename=b.receipt) }}"
+                                    target="_blank"
+                                    rel="noopener">
+                                    
+                                    Ver comprobante ↗
+                                </a>
+                            </p>
+
+                            {% else %}
+
+                            <p>
+                                Reserva anterior sin Comprobante.
+                            </p>
+
+                            {% endif %}
+
+                            <!-- REFERENCIAS DE UÑAS -->
+                            <strong>Referencias de uñas</strong>
+                            <div class="reference-preview">
+                                {% for file in b.references_json|decode_refs %}
+
+                                        <a href="{{ url_for('attachment',filename=file) }}"
+                                           target="_blank"
+                                           rel="noopener">
+
+                                            <img src="{{ url_for('attachment',filename=file) }}"
+                                                 alt="Referencia de uñas"
+                                                 loading="lazy">
+
+                                        </a>
+
+                                {% else %}
+
+                                <p>Sin imagenes.</p>
+
+                                {% endfor %}
+                            </div>
+                        </details>
+
+                        <!-- BOTONES ADMINISTRATIVOS -->
+                        <div class="agenda-buttons">
+
+                                {% if b.status == 'pending' %}
+
+                                    <form method="post"
+                                          action="/manage">
+
+                                        <input type="hidden"
+                                               name="csrf"
+                                               value="{{ csrf() }}">
+
+                                        <input type="hidden"
+                                               name="action"
+                                               value="confirm">
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="{{ b.id }}">
+
+                                        <button>Confirmar</button>
+
+                                    </form>
+
+                                {% endif %}
+
+                                <!-- CANCELAR RESERVA -->
+
+                                <form method="post"
+                                      action="/manage">
+
+                                    <input type="hidden"
+                                           name="csrf"
+                                           value="{{ csrf() }}">
+
+                                    <input type="hidden"
+                                           name="action"
+                                           value="cancel">
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="{{ b.id }}">
+
+                                    <button class="agenda-cancel"
+                                            onclick="return confirm('¿Cancelar esta reserva?')">
+
+                                        Cancelar
+
+                                    </button>
+                                </form>
+                            </div>
+                        </article>
+
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+     
+        <!-- NAVEGACION ENTRE LIBRETAS -->
+        <script>
+            (() => {
+                const root =document.getElementById('agenda-admin');
+                const convers = document.getElementById('agenda-portadas');
+                const months = [
+                    ...root.queryselectorAll('[data-agenda-month]')
+                    ];
+
+                function showMonth() {
+                    const selected = months.find(
+                        el => '#' + el.id === location.hash
+                    );
+
+                    convers.hidden = boolean(selected);
+
+                    months.forEach(el => {
+                        el.hidden = el !== selected;
+                    });
+
+                    if (selected) {
+                        selected.scrollIntoView({
+                            block: 'start'
+                        });
+                    }
+                }
+
+                window.addEventListener('hashchange', showMonth);
+
+                showMonth();
+
+            })();
+        </script>
+                        
 
 
         <!-- ==============================
