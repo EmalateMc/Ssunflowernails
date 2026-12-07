@@ -1,0 +1,29 @@
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Bases de datos
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Fotografias
+gallery_uploads/
+weekly_uploads/
+private_uploads/
+
+# Datos persistentes
+data/
+
+# Credenciales privadas
+google_oauth.json
+*.pem
+*.key
