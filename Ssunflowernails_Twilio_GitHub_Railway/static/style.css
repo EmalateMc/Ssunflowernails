@@ -362,16 +362,16 @@ footer {
 
 .agenda-admin h2 {
    font-size: clamp(30px, 4vw, 48px);
-   margin: 18px 0 8 px;
+   margin: 18px 0 8px;
 }
 
 /* =====================================
    ESTADISTICAS
    ===================================== */
 
-.agenda-status {
+.agenda-stats {
    display: grid;
-   grid-template-colums: repeat(3, minmax(0, 1fr));
+   grid-template-columns: repeat(3, minmax(0, 1fr));
    gap: 12px;
    margin: 22px 0;
 }   
@@ -831,3 +831,17 @@ footer {
 
 /* FIN ESTILOS AGENDA MENSUAL */
 
+/* Galería pública y administración de fotografías */
+.public-carousel { max-width: 860px; margin: 24px auto; }
+.carousel-track { position: relative; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 18px; background: #f2e5de; scrollbar-width: thin; }
+.carousel-track figure { flex: 0 0 100%; min-width: 0; margin: 0; scroll-snap-align: start; }
+.carousel-track img { display: block; width: 100%; height: clamp(250px, 48vw, 520px); object-fit: contain; }
+.carousel-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; margin-top: 14px; }
+.carousel-controls button { width: auto; padding: 8px 16px; border-radius: 12px; }
+.weekly-section { background: #f8eee8; border-radius: 18px; }
+.weekly-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 18px; margin-top: 20px; }
+.weekly-grid figure { margin: 0; }
+.weekly-grid img { display: block; width: 100%; aspect-ratio: 4/5; object-fit: contain; background: #f2e5de; border-radius: 14px; }
+.admin-photos .admin-photo-panel { background: #fffaf6; border: 1px solid #e5d0c3; border-radius: 16px; padding: 22px; margin: 20px 0; }
+.admin-photo-panel form { display: grid; gap: 10px; }
+.admin-photo-panel .weekly-grid form { margin-top: 8px; }
