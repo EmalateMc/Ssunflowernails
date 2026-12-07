@@ -845,3 +845,169 @@ footer {
 .admin-photos .admin-photo-panel { background: #fffaf6; border: 1px solid #e5d0c3; border-radius: 16px; padding: 22px; margin: 20px 0; }
 .admin-photo-panel form { display: grid; gap: 10px; }
 .admin-photo-panel .weekly-grid form { margin-top: 8px; }
+
+
+/* =====================================
+   LIGHTBOX - VISOR DE IMÁGENES
+===================================== */
+
+/* Cursor para ampliar fotografías */
+
+.carousel-track img,
+#disenos-semanales .weekly-grid img {
+
+    cursor: zoom-in;
+
+    transition: filter .2s ease;
+}
+
+.carousel-track img:hover,
+#disenos-semanales .weekly-grid img:hover {
+
+    filter: brightness(.94);
+}
+
+
+/* CONTENEDOR DEL VISOR */
+
+.image-lightbox {
+
+    position: fixed;
+
+    inset: 0;
+
+    width: 100%;
+
+    height: 100%;
+
+    max-width: none;
+
+    max-height: none;
+
+    margin: 0;
+
+    padding: 55px 20px 20px;
+
+    border: none;
+
+    background: transparent;
+
+    overflow: hidden;
+}
+
+.image-lightbox[open] {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+}
+
+
+/* FONDO OSCURO */
+
+.image-lightbox::backdrop {
+
+    background: rgba(0, 0, 0, .88);
+
+    backdrop-filter: blur(6px);
+}
+
+
+/* IMAGEN AMPLIADA */
+
+#lightbox-image {
+
+    display: block;
+
+    width: auto;
+
+    height: auto;
+
+    max-width: 90vw;
+
+    max-height: 80vh;
+
+    object-fit: contain;
+
+    border-radius: 12px;
+
+    box-shadow: 0 10px 40px rgba(0,0,0,.35);
+}
+
+
+/* BOTÓN PARA CERRAR */
+
+.image-lightbox .lightbox-close {
+
+    position: absolute;
+
+    top: 15px;
+
+    right: 20px;
+
+    width: 45px;
+
+    height: 45px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 0;
+
+    background: rgba(255,255,255,.15);
+
+    color: white;
+
+    border: 1px solid rgba(255,255,255,.3);
+
+    border-radius: 50%;
+
+    font-size: 32px;
+
+    cursor: pointer;
+}
+
+.image-lightbox .lightbox-close:hover {
+
+    background: #876953;
+}
+
+
+/* BLOQUEAR DESPLAZAMIENTO DEL FONDO */
+
+body.lightbox-open {
+
+    overflow: hidden;
+}
+
+
+/* ADAPTACIÓN A CELULARES */
+
+@media (max-width: 600px) {
+
+    #lightbox-image {
+
+        max-width: 95vw;
+
+        max-height: 80vh;
+    }
+
+    .image-lightbox {
+
+        padding: 50px 8px 8px;
+    }
+
+    .image-lightbox .lightbox-close {
+
+        top: 12px;
+
+        right: 12px;
+    }
+}
+
+/* FIN LIGHTBOX */
