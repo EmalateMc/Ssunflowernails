@@ -180,3 +180,167 @@ document.querySelectorAll('.public-carousel').forEach(root => {
 
 });
 
+
+// ======================================
+// LIGHTBOX - VISOR DE IMÁGENES
+// ======================================
+
+(() => {
+
+    const lightbox = document.getElementById(
+        'image-lightbox'
+    );
+
+    const lightboxImage = document.getElementById(
+        'lightbox-image'
+    );
+
+    const closeButton = document.getElementById(
+        'lightbox-close'
+    );
+
+    if (!lightbox || !lightboxImage || !closeButton) {
+        return;
+    }
+
+    let selectedImage = null;
+
+    // SELECCIONAR FOTOGRAFÍAS DE LAS GALERÍAS
+
+    const images = document.querySelectorAll(
+
+        '.carousel-track img, ' +
+        '#disenos-semanales .weekly-grid img'
+
+    );
+
+
+    // ABRIR FOTOGRAFÍA
+
+    function openLightbox(image) {
+
+        if (lightbox.open) return;
+
+        selectedImage = image;
+
+        lightboxImage.src =
+            image.currentSrc || image.src;
+
+        lightboxImage.alt =
+            image.alt || 'Diseño de uñas';
+
+        lightbox.showModal();
+
+        document.body.classList.add(
+            'lightbox-open'
+        );
+
+        closeButton.focus();
+
+    }
+
+
+    // CERRAR FOTOGRAFÍA
+
+    function closeLightbox() {
+
+        if (lightbox.open) {
+
+            lightbox.close();
+
+        }
+
+    }
+
+
+    // ACTIVAR TODAS LAS FOTOGRAFÍAS
+
+    images.forEach(image => {
+
+        image.tabIndex = 0;
+
+        image.setAttribute('role', 'button');
+
+        image.setAttribute(
+            'aria-label',
+            'Ampliar ' + image.alt
+        );
+
+        image.addEventListener('click', () => {
+
+            openLightbox(image);
+
+        });
+
+
+        // ACCESIBILIDAD CON TECLADO
+
+        image.addEventListener('keydown', event => {
+
+            if (
+                event.key === 'Enter' ||
+                event.key === ' '
+            ) {
+
+                event.preventDefault();
+
+                openLightbox(image);
+
+            }
+
+        });
+
+    });
+
+
+    // CERRAR CON LA X
+
+    closeButton.addEventListener(
+
+        'click',
+
+        closeLightbox
+
+    );
+
+
+    // CERRAR AL PULSAR FUERA DE LA FOTO
+
+    lightbox.addEventListener('click', event => {
+
+        if (event.target === lightbox) {
+
+            closeLightbox();
+
+        }
+
+    });
+
+
+    // RESTAURAR LA PÁGINA AL CERRAR
+    // INCLUYE EL CIERRE CON LA TECLA ESC
+
+    lightbox.addEventListener('close', () => {
+
+        document.body.classList.remove(
+            'lightbox-open'
+        );
+
+        lightboxImage.removeAttribute('src');
+
+        if (selectedImage) {
+
+            selectedImage.focus({
+                preventScroll: true
+            });
+
+        }
+
+        selectedImage = null;
+
+    });
+
+})();
+
+// FIN LIGHTBOX
+
