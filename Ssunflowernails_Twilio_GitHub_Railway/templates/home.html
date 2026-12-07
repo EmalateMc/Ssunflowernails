@@ -26,6 +26,7 @@
         <div>
             <a href="#servicios">Servicios</a>
             <a href="#disenos">Diseños</a>
+            <a href="#disenos-semanales">Diseños semanales</a>
             <a href="#agenda">Reservar</a>
             <a href="#sobre">Sobre mí</a>
         </div>
@@ -119,27 +120,37 @@
 
             <h2>Mis diseños</h2>
 
-            <div class="gallery">
-
-                {% for p in photos %}
-
-                    <img
-                        src="/gallery/{{ p.file }}"
-                        alt="Diseño de uñas"
-                    >
-
-                {% else %}
-
-                    <p>
-                        Próximamente, mis diseños y trabajos favoritos.
-                    </p>
-
-                {% endfor %}
-
+            {% if photos %}
+            <div class="public-carousel" aria-label="Galería de diseños">
+                <div class="carousel-track" tabindex="0" aria-label="Desliza para ver más diseños">
+                    {% for p in photos %}
+                    <figure><img src="{{ url_for('gallery_file', filename=p.file) }}" alt="Diseño de uñas {{ loop.index }}" loading="lazy"></figure>
+                    {% endfor %}
+                </div>
+                {% if photos|length > 1 %}
+                <div class="carousel-controls">
+                    <button type="button" data-prev aria-label="Foto anterior">‹</button>
+                    <span data-position aria-live="polite">1 / {{ photos|length }}</span>
+                    <button type="button" data-next aria-label="Foto siguiente">›</button>
+                    <button type="button" data-pause aria-label="Pausar carrusel">Pausar</button>
+                </div>
+                {% endif %}
             </div>
+            {% else %}<p>Próximamente, mis diseños y trabajos favoritos.</p>{% endif %}
 
         </section>
 
+
+        <section id="disenos-semanales" class="weekly-section">
+            <small>NUEVAS INSPIRACIONES</small>
+            <h2>Diseños de la semana</h2>
+            <p>Descubre los diseños seleccionados para esta semana.</p>
+            <div class="weekly-grid">
+                {% for p in weekly %}
+                <figure><img src="{{ url_for('weekly_file', filename=p.file) }}" alt="Diseño semanal {{ loop.index }}" loading="lazy"></figure>
+                {% else %}<p>Pronto publicaremos los diseños de esta semana.</p>{% endfor %}
+            </div>
+        </section>
 
         <!-- ==============================
              SISTEMA DE RESERVAS
@@ -551,6 +562,8 @@
         document.getElementById('reference-box').addEventListener('paste',e=>{const files=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'));if(files.length){e.preventDefault();updateRefs([...selected,...files]);}});
         document.getElementById('copy-bank').onclick=async()=>{try{await navigator.clipboard.writeText(document.querySelector('.transfer-card dl').innerText);document.getElementById('copy-result').textContent=' Datos copiados.';}catch{document.getElementById('copy-result').textContent=' Selecciona y copia los datos manualmente.';}};
     </script>
+
+    <script src="{{ url_for('static', filename='carousel.js') }}" defer></script>
 
 </body>
 </html>
