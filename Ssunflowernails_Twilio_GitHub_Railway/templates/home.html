@@ -565,5 +565,32 @@
 
     <script src="{{ url_for('static', filename='carousel.js') }}" defer></script>
 
+    
+<!-- ==================================
+     VISOR DE IMÁGENES - LIGHTBOX
+=================================== -->
+
+<dialog id="image-lightbox"
+        class="image-lightbox"
+        aria-label="Fotografía ampliada">
+
+    <button
+        type="button"
+        id="lightbox-close"
+        class="lightbox-close"
+        aria-label="Cerrar fotografía">
+
+        &times;
+
+    </button>
+
+    <img id="lightbox-image"
+         alt="Diseño de uñas ampliado">
+
+</dialog>
+
+<!-- FIN VISOR DE IMÁGENES -->
+
+
 </body>
 </html>
