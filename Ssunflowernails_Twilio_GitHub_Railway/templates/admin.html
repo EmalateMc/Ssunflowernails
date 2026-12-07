@@ -586,87 +586,58 @@
 
 
         <!-- ==============================
-             GALERÍA DE DISEÑOS
+             ADMINISTRACIÓN DE FOTOGRAFÍAS
         =============================== -->
 
-            <h2>Galería</h2>
+            <section id="admin-fotos" class="admin-photos">
+                <h2>Administrar fotografías</h2>
 
-            <!-- Subir fotografías -->
+                {% for title, action, items, endpoint, delete_action, description in [
+                    ('Subir fotos de carrousel', 'upload', photos, 'gallery_file', 'deletephoto',
+                     'Permanecen publicadas hasta que las quites.'),
+                    ('Subir fotos de diseños semanales', 'upload_weekly', weekly, 'weekly_file', 'deleteweekly',
+                     'Se eliminan al comenzar el lunes, según la hora de Chile.')
+                ] %}
 
-            <form
-                method="post"
-                action="/manage"
-                enctype="multipart/form-data"
-            >
+                    <div class="admin-photo-panel">
+                        <h3>{{ title }}</h3>
+                        <p>{{ description }}</p>
 
-                <input
-                    type="hidden"
-                    name="csrf"
-                    value="{{ csrf() }}"
-                >
+                        <form method="post" action="/manage" enctype="multipart/form-data">
+                            <input type="hidden" name="csrf" value="{{ csrf() }}">
+                            <input type="hidden" name="action" value="{{ action }}">
 
-                <input
-                    type="hidden"
-                    name="action"
-                    value="upload"
-                >
+                            <label for="photo-{{ action }}">Seleccionar fotografías</label>
+                            <input id="photo-{{ action }}" type="file" name="photo"
+                                   accept="image/jpeg,image/png,image/webp" multiple required>
 
-                <input
-                    type="file"
-                    name="photo"
-                    accept="image/jpeg,image/png,image/webp"
-                    required
-                >
-
-                <button>Subir diseño</button>
-
-            </form>
-
-
-            <!-- Diseños disponibles -->
-
-            <div class="gallery">
-
-                {% for p in photos %}
-
-                    <div>
-
-                        <img
-                            src="/gallery/{{ p.file }}"
-                            alt="Diseño de galería"
-                        >
-
-                        <!-- Eliminar fotografía -->
-
-                        <form method="post" action="/manage">
-
-                            <input
-                                type="hidden"
-                                name="csrf"
-                                value="{{ csrf() }}"
-                            >
-
-                            <input
-                                type="hidden"
-                                name="action"
-                                value="deletephoto"
-                            >
-
-                            <input
-                                type="hidden"
-                                name="id"
-                                value="{{ p.id }}"
-                            >
-
-                            <button>Quitar</button>
-
+                            <small>Hasta 5 imágenes por carga. Máximo 8 MB por fotografía y 32 MB por solicitud.</small>
+                            <button type="submit">Publicar fotografías</button>
                         </form>
 
+                        <div class="weekly-grid">
+                            {% for p in items %}
+                                <div>
+                                    <img src="{{ url_for(endpoint, filename=p.file) }}"
+                                         alt="Fotografía publicada" loading="lazy">
+
+                                    <form method="post" action="/manage">
+                                        <input type="hidden" name="csrf" value="{{ csrf() }}">
+                                        <input type="hidden" name="action" value="{{ delete_action }}">
+                                        <input type="hidden" name="id" value="{{ p.id }}">
+                                        <button type="submit" onclick="return confirm('¿Quitar esta fotografía?')">Quitar</button>
+                                    </form>
+                                </div>
+                            {% else %}
+                                <p>No hay fotografías publicadas.</p>
+                            {% endfor %}
+                        </div>
                     </div>
 
                 {% endfor %}
+            </section>
 
-            </div>
+        <!-- FIN ADMINISTRACIÓN DE FOTOGRAFÍAS -->
 
 
         <!-- ==============================
