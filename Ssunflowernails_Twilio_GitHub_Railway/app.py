@@ -139,6 +139,31 @@ with db() as c:
                 c.execute('INSERT INTO photos(file) VALUES(?)', (filename,))
         c.execute("INSERT INTO settings VALUES('gallery_seeded')")
 
+WEEKLY = DATA / 'weekly_uploads'
+WEEKLY.mkdir(exist_ok=True)
+with db() as c:
+    c.execute('CREATE TABLE IF NOT EXISTS weekly_photos (id INTEGER PRIMARY KEY, file TEXT UNIQUE NOT NULL, week TEXT NOT NULL)')
+
+def current_week():
+    d = datetime.datetime.now(CHILE_TZ).date()
+    return (d - datetime.timedelta(days=d.weekday())).isoformat()
+
+def cleanup_weekly():
+    with db() as c:
+        c.execute('BEGIN IMMEDIATE')
+        for row in c.execute('SELECT id, file FROM weekly_photos WHERE week < ?', (current_week(),)).fetchall():
+            (WEEKLY / row['file']).unlink(missing_ok=True)
+            c.execute('DELETE FROM weekly_photos WHERE id=?', (row['id'],))
+
+@app.get('/weekly-gallery/<filename>')
+def weekly_file(filename):
+    with db() as c:
+        if not c.execute('SELECT 1 FROM weekly_photos WHERE file=? AND week=?', (filename, current_week())).fetchone():
+            abort(404)
+    response = send_from_directory(WEEKLY, filename, max_age=0)
+    response.headers['Cache-Control'] = 'no-store'
+    return response
+
 @app.get('/gallery/<filename>')
 def gallery_file(filename):
     if (GALLERY / filename).is_file() and Path(filename).name == filename:
@@ -289,7 +314,14 @@ def enqueue(c, b, event, owner=True, client=True, due=None, request_id=None, ext
 from twilio_whatsapp import deliver, NotReady, SendError
 
 def notification_worker():
+    next_cleanup = 0
     while True:
+        if time.monotonic() >= next_cleanup:
+            try:
+                cleanup_weekly()
+            except Exception:
+                app.logger.exception('Error al limpiar diseños semanales')
+            next_cleanup = time.monotonic() + 60
         try:
             with db() as c:
                 c.execute("UPDATE notification_queue SET state='skipped' WHERE (event='reminder' OR event LIKE 'reminder:%') AND state='pending' AND booking_id NOT IN (SELECT id FROM bookings WHERE status='confirmed')")
@@ -321,6 +353,7 @@ def notification_worker():
 @app.get('/')
 def home():
     with db() as c:
+        weekly = c.execute('SELECT * FROM weekly_photos WHERE week=? ORDER BY id DESC', (current_week(),)).fetchall()
         photos = c.execute(
             'SELECT * FROM photos'
         ).fetchall()
@@ -328,7 +361,7 @@ def home():
     return render_template(
         'home.html',
         services=SERVICES,
-        photos=photos,
+        photos=photos, weekly=weekly,
         today=today().isoformat(),
  
         name=os.getenv(
@@ -403,7 +436,7 @@ def store_attachment(f, allow_pdf=False):
 @app.errorhandler(413)
 def too_large(e):
     flash('Los archivos superan el límite total de 32 MB.')
-    return redirect('/#agenda')
+    return redirect('/gestion-admin#admin-fotos' if request.path == '/manage' and session.get('admin') else '/#agenda')
 
 @app.get('/gestion-admin/adjuntos/<filename>')
 def attachment(filename):
@@ -540,8 +573,9 @@ def admin():
             ).fetchall(),
  
             photos=c.execute(
-                'SELECT * FROM photos'
+                'SELECT * FROM photos ORDER BY id DESC'
             ).fetchall(),
+            weekly=c.execute('SELECT * FROM weekly_photos WHERE week=? ORDER BY id DESC', (current_week(),)).fetchall(),
  
             blocks=c.execute(
                 'SELECT * FROM blocked ORDER BY day, hour'
@@ -564,42 +598,44 @@ def manage():
  
         # SUBIR FOTOGRAFÍAS
  
-        if action == 'upload':
- 
-            f = request.files.get('photo')
- 
-            if not f or not f.filename:
-                flash('Selecciona una fotografía.')
-                return redirect('/gestion-admin')
- 
-            ext = secure_filename(
-                f.filename
-            ).rsplit('.', 1)[-1].lower()
- 
-            if ext not in ('jpg', 'jpeg', 'png', 'webp'):
-                abort(400)
- 
-            from PIL import Image
- 
+        if action in ('upload', 'upload_weekly'):
+            from PIL import Image, ImageOps
+            files = [f for f in request.files.getlist('photo') if f.filename]
+            if not 1 <= len(files) <= 5:
+                flash('Selecciona entre 1 y 5 fotografías.')
+                return redirect('/gestion-admin#admin-fotos')
+            weekly_upload = action == 'upload_weekly'
+            folder = WEEKLY if weekly_upload else GALLERY
+            week = current_week()
+            saved = []
             try:
-                im = Image.open(f.stream)
-                im.thumbnail((1600, 1600))
- 
-                filename = secrets.token_hex(12) + '.webp'
- 
-                im.convert('RGB').save(
-                    GALLERY / filename,
-                    'WEBP'
-                )
- 
-                c.execute(
-                    'INSERT INTO photos(file) VALUES(?)',
-                    (filename,)
-                )
- 
+                c.execute('BEGIN IMMEDIATE')
+                for f in files:
+                    f.stream.seek(0, 2)
+                    if f.stream.tell() > 8 * 1024 * 1024:
+                        raise ValueError('Archivo demasiado grande')
+                    f.stream.seek(0)
+                    with Image.open(f.stream) as im:
+                        if im.format not in ('JPEG', 'PNG', 'WEBP') or im.width * im.height > 25_000_000:
+                            raise ValueError('Formato o resolución inválidos')
+                        im = ImageOps.exif_transpose(im)
+                        im.thumbnail((1600, 1600))
+                        filename = secrets.token_hex(16) + '.webp'
+                        saved.append(filename)
+                        im.convert('RGB').save(folder / filename, 'WEBP', quality=85)
+                    if weekly_upload:
+                        c.execute('INSERT INTO weekly_photos(file,week) VALUES(?,?)', (filename, week))
+                    else:
+                        c.execute('INSERT INTO photos(file) VALUES(?)', (filename,))
+                c.commit()
+                flash('Fotografías publicadas correctamente.')
             except Exception:
-                abort(400)
- 
+                c.rollback()
+                for filename in saved:
+                    (folder / filename).unlink(missing_ok=True)
+                flash('No se pudieron subir las fotografías. Usa JPG, PNG o WEBP de hasta 8 MB cada una; máximo 32 MB por solicitud.')
+            return redirect('/gestion-admin#admin-fotos')
+
         # CANCELAR RESERVA
  
         elif action in ('confirm', 'cancel'):
@@ -648,11 +684,16 @@ def manage():
  
         # ELIMINAR FOTOGRAFÍA DE LA GALERÍA
  
-        elif action == 'deletephoto':
-            c.execute(
-                'DELETE FROM photos WHERE id=?',
-                (request.form['id'],)
-            )
+        elif action in ('deletephoto', 'deleteweekly'):
+            table = 'weekly_photos' if action == 'deleteweekly' else 'photos'
+            folder = WEEKLY if action == 'deleteweekly' else GALLERY
+            c.execute('BEGIN IMMEDIATE')
+            row = c.execute(f'SELECT file FROM {table} WHERE id=?', (request.form['id'],)).fetchone()
+            if row:
+                (folder / row['file']).unlink(missing_ok=True)
+                c.execute(f'DELETE FROM {table} WHERE id=?', (request.form['id'],))
+            c.commit()
+            return redirect('/gestion-admin#admin-fotos')
  
         # CERRAR SESIÓN
  
