@@ -62,14 +62,30 @@ SERVICES = {
  
 # HORARIOS DE ATENCIÓN
  
-HOURS = [
-    h.strip()
-    for h in os.getenv(
-        'HOURS',
-        '09:00,11:00,13:00,15:00,17:00,19:00'
-    ).split(',')
-    if h.strip()
+NORMAL_HOURS = [
+ '09:00',
+ '11:00',
+ '13:00',
+ '15:00',
+ '17:00',
+ '19:00'
 ]
+
+WEEKLY_HOURS = {
+ 0: NORMAL_HOURS,  #Lunes
+ 1: NORMAL_HOURS,  #Martes
+ 2: ['17:30', '19:30'],  #Miercoles
+ 3: NORMAL_HOURS,  #Jueves
+ 4: ['17:30', '19:30'],  #Viernes
+ 5: ['10:00', '13:00'],  #Sabado
+ 6: NORMAL_HOURS   #Domingo
+}
+
+HOURS = sorted({
+ hour
+ for hours in WEEKLY_HOURS.values()
+ for hour in hours
+})
  
 # BASE DE DATOS
  
@@ -199,8 +215,17 @@ def valid_day(d):
 def available(d):
     if not valid_day(d):
         return []
+
+ # Identificar el día de la semana
+    date = datetime.date.fromisoformat(d)
+    weekday = date.weekday()
  
+ # Obtener horarios según el día
+    daily_hours = WEEKLY_HOURS.get(weekday, [])
+
+    # Consultar reservas y bloqueos
     with db() as c:
+
         used = {
             r[0]
             for r in c.execute(
@@ -212,12 +237,46 @@ def available(d):
                 (d, d)
             )
         }
- 
+
+        existing = c.execute(
+            "SELECT hour FROM bookings WHERE day=?",
+            (d,)
+        ).fetchall()
+
     now = datetime.datetime.now(CHILE_TZ)
- 
+
+    # Evitar superposición con reservas anteriores
+    def overlaps(hour):
+
+        start = datetime.datetime.fromisoformat(
+            d + 'T' + hour
+        )
+
+        end = start + datetime.timedelta(hours=2)
+
+        for booking in existing:
+
+            other_start = datetime.datetime.fromisoformat(
+                d + 'T' + booking['hour']
+            )
+
+            other_end = other_start + datetime.timedelta(
+                hours=2
+            )
+
+            if start < other_end and other_start < end:
+                return True
+
+        return False
+
+    # Mostrar horarios disponibles
     return [
-        h for h in HOURS
+        h for h in daily_hours
+
         if h not in used
+
+        and not overlaps(h)
+
         and (
             d != today().isoformat()
             or h > now.strftime('%H:%M')
