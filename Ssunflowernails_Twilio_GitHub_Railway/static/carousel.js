@@ -1,185 +1,96 @@
-
-document.querySelectorAll('.public-carousel').forEach(root => {
-
+// FASE 5 - Carrusel adaptable a varias fotografías
+ document.querySelectorAll('.public-carousel').forEach(root => {
     const track = root.querySelector('.carousel-track');
-
-    const slides = [...track.children];
-
-    // No activar el movimiento si hay una sola foto
-
-    if (slides.length < 2) return;
-
+    if (!track) return;
+    const slides = Array.from(track.children);
+    const controls = root.querySelector('.carousel-controls');
+    if (slides.length < 2 || !controls) return;
     const position = root.querySelector('[data-position]');
-
     const pause = root.querySelector('[data-pause]');
-
-    let index = 0;
-
-    let paused = matchMedia(
-        '(prefers-reduced-motion: reduce)'
-    ).matches;
-
+    const prev = root.querySelector('[data-prev]');
+    const next = root.querySelector('[data-next]');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let paused = reducedMotion.matches;
     let hovering = false;
-
     let focused = false;
+    let touching = false;
+    let target = null;
+    let scrollTimer;
+    let lastInteraction = Date.now();
 
-
-    // CAMBIAR FOTOGRAFÍA
-
-    function go(i) {
-
-        index = (i + slides.length) % slides.length;
-
-        track.scrollTo({
-
-            left: slides[index].offsetLeft
-                - slides[0].offsetLeft,
-
-            behavior: matchMedia(
-                '(prefers-reduced-motion: reduce)'
-            ).matches ? 'instant' : 'smooth'
-
+    // Solo posiciones alcanzables; evita atascarse al mostrar varias fotos.
+    function stops() {
+        const max = Math.max(0, track.scrollWidth - track.clientWidth);
+        const first = slides[0].offsetLeft;
+        const result = [];
+        slides.forEach((slide, index) => {
+            const x = Math.min(max, Math.max(0, slide.offsetLeft - first));
+            if (!result.length || x - result[result.length - 1].x > 1) {
+                result.push({x, index});
+            }
         });
-
-        position.textContent =
-            `${index + 1} / ${slides.length}`;
-
+        return result;
     }
-
-
-    // BOTÓN ANTERIOR
-
-    root.querySelector('[data-prev]').onclick = () => {
-
-        go(index - 1);
-
-    };
-
-
-    // BOTÓN SIGUIENTE
-
-    root.querySelector('[data-next]').onclick = () => {
-
-        go(index + 1);
-
-    };
-
-
-    // ACTUALIZAR BOTÓN DE PAUSA
-
+    function nearest(points, x) {
+        return points.reduce((best, point, i) =>
+            Math.abs(point.x - x) < Math.abs(points[best].x - x) ? i : best, 0);
+    }
+    function update() {
+        const points = stops();
+        controls.hidden = points.length < 2;
+        const first = points[nearest(points, track.scrollLeft)].index;
+        const start = track.getBoundingClientRect().left;
+        const end = start + track.clientWidth;
+        const visible = slides.map((slide, i) => ({i, r: slide.getBoundingClientRect()}))
+            .filter(({r}) => Math.min(r.right, end) - Math.max(r.left, start) >= r.width * .5);
+        const a = visible.length ? visible[0].i + 1 : first + 1;
+        const b = visible.length ? visible[visible.length - 1].i + 1 : a;
+        position.textContent = `${a === b ? a : a + '–' + b} / ${slides.length}`;
+    }
+    function move(direction) {
+        const points = stops();
+        if (points.length < 2) return;
+        const current = nearest(points, target === null ? track.scrollLeft : target);
+        const i = (current + direction + points.length) % points.length;
+        target = points[i].x;
+        track.scrollTo({left: target, behavior: reducedMotion.matches ? 'instant' : 'smooth'});
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => { target = null; update(); }, 350);
+    }
     function label() {
-
-        pause.textContent = paused
-            ? 'Reproducir'
-            : 'Pausar';
-
-        pause.setAttribute(
-
-            'aria-label',
-
-            paused
-                ? 'Reproducir carrusel'
-                : 'Pausar carrusel'
-
-        );
-
+        pause.textContent = paused ? 'Reproducir' : 'Pausar';
+        pause.setAttribute('aria-label', paused ? 'Reproducir carrusel' : 'Pausar carrusel');
     }
-
-
-    pause.onclick = () => {
-
-        paused = !paused;
-
-        label();
-
-    };
-
-    label();
-
-
-    // DETENER MOVIMIENTO AL PASAR EL CURSOR
-
-    root.addEventListener('mouseenter', () => {
-
-        hovering = true;
-
-    });
-
-
-    root.addEventListener('mouseleave', () => {
-
-        hovering = false;
-
-    });
-
-
-    // ACCESIBILIDAD PARA TECLADO
-
-    root.addEventListener('focusin', () => {
-
-        focused = true;
-
-    });
-
-
-    root.addEventListener('focusout', e => {
-
-        if (!root.contains(e.relatedTarget)) {
-
-            focused = false;
-
+    function interact() { lastInteraction = Date.now(); }
+    prev.onclick = () => { interact(); move(-1); };
+    next.onclick = () => { interact(); move(1); };
+    pause.onclick = () => { paused = !paused; interact(); label(); };
+    root.addEventListener('mouseenter', () => { hovering = true; });
+    root.addEventListener('mouseleave', () => { hovering = false; interact(); });
+    root.addEventListener('focusin', () => { focused = true; });
+    root.addEventListener('focusout', e => { if (!root.contains(e.relatedTarget)) { focused = false; interact(); } });
+    track.addEventListener('pointerdown', () => { touching = true; target = null; interact(); });
+    window.addEventListener('pointerup', () => { if (touching) { touching = false; interact(); } });
+    window.addEventListener('pointercancel', () => { if (touching) { touching = false; interact(); } });
+    track.addEventListener('wheel', () => { target = null; interact(); }, {passive:true});
+    track.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault(); interact(); move(e.key === 'ArrowRight' ? 1 : -1);
         }
-
     });
-
-
-    // DETECTAR DESLIZAMIENTO MANUAL
-
     track.addEventListener('scroll', () => {
-
-        index = slides.reduce((best, slide, i) => {
-
-            const actual = Math.abs(
-                slide.offsetLeft
-                - slides[0].offsetLeft
-                - track.scrollLeft
-            );
-
-            const anterior = Math.abs(
-                slides[best].offsetLeft
-                - slides[0].offsetLeft
-                - track.scrollLeft
-            );
-
-            return actual < anterior ? i : best;
-
-        }, 0);
-
-        position.textContent =
-            `${index + 1} / ${slides.length}`;
-
-    }, { passive: true });
-
-
-    // CAMBIO AUTOMÁTICO CADA 5 SEGUNDOS
-
+        update(); clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => { target = null; update(); }, 180);
+    }, {passive:true});
+    if ('ResizeObserver' in window) new ResizeObserver(() => { target = null; update(); }).observe(track);
+    else window.addEventListener('resize', update);
+    reducedMotion.addEventListener?.('change', e => { if (e.matches) { paused = true; label(); } });
+    label(); update();
     setInterval(() => {
-
-        if (
-            !paused &&
-            !hovering &&
-            !focused &&
-            !document.hidden
-        ) {
-
-            go(index + 1);
-
-        }
-
+        if (!paused && !hovering && !focused && !touching && !document.hidden &&
+            !document.getElementById('image-lightbox')?.open && Date.now() - lastInteraction >= 5000) move(1);
     }, 5000);
-
 });
-
 
 // ======================================
 // LIGHTBOX - VISOR DE IMÁGENES
