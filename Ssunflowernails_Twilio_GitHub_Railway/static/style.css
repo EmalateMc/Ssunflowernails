@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap");
+
 
 /* ==============================
    CONFIGURACIÓN GENERAL
@@ -1088,4 +1090,120 @@ body.lightbox-open {
     .opening-hours-row span {
         font-size: 1rem;
     }
+}
+
+
+/* =====================================
+   SSUNFLOWERNAILS 2.0 — SOFT LATTE PREMIUM
+   Fase 2: identidad visual de la página pública
+   El administrador mantiene sus estilos originales.
+===================================== */
+body:has(main > #agenda) {
+    --cream: #fbf8f4;
+    --vanilla: #f3e7dc;
+    --latte: #e4cdbb;
+    --coffee: #876953;
+    --espresso: #493c36;
+    --line: #dfcbbd;
+    --heading: 'Cormorant Garamond', Georgia, serif;
+    background: var(--cream);
+    color: var(--espresso);
+    font-family: 'DM Sans', system-ui, sans-serif;
+}
+:where(body:has(main > #agenda)) h1,
+:where(body:has(main > #agenda)) h2,
+:where(body:has(main > #agenda)) .brand,
+:where(body:has(main > #agenda)) .opening-hours-card h3,
+:where(body:has(main > #agenda)) .transfer-card h3 {
+    font-family: var(--heading);
+    font-weight: 500;
+}
+:where(body:has(main > #agenda)) h2 {
+    font-size: clamp(34px, 4vw, 48px);
+    letter-spacing: -.015em;
+}
+:where(body:has(main > #agenda)) main > section {
+    padding-block: clamp(40px, 6vw, 64px);
+    border-bottom-color: var(--line);
+}
+:where(body:has(main > #agenda)) nav {
+    background: #fffaf7;
+    border-bottom-color: var(--line);
+}
+:where(body:has(main > #agenda)) nav a:hover {
+    color: #76543f;
+}
+:where(body:has(main > #agenda)) header {
+    background: linear-gradient(125deg, #f3e7dc, #eedcd8 65%, #e4cdbb);
+}
+:where(body:has(main > #agenda)) .button,
+:where(body:has(main > #agenda)) .booking > button {
+    border-radius: 999px;
+    background: var(--coffee);
+    color: #fff;
+    font-weight: 500;
+    transition: background .2s ease, box-shadow .2s ease;
+}
+:where(body:has(main > #agenda)) .button.secondary {
+    background: var(--vanilla);
+    color: var(--espresso);
+}
+:where(body:has(main > #agenda)) .button:hover,
+:where(body:has(main > #agenda)) .booking > button:not(:disabled):hover {
+    background: #6d5140;
+    color: white;
+    box-shadow: 0 5px 16px #493c3618;
+}
+:where(body:has(main > #agenda)) .prices article {
+    background: #fffaf7;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 5px 16px #493c3608;
+}
+:where(body:has(main > #agenda)) .prices article strong {
+    color: #76543f;
+}
+:where(body:has(main > #agenda)) .opening-hours-card {
+    background: var(--latte);
+    border-color: #c5a58d;
+    box-shadow: 0 8px 25px #493c3614;
+}
+:where(body:has(main > #agenda)) .carousel-track,
+:where(body:has(main > #agenda)) .weekly-grid img {
+    background: var(--vanilla);
+    border: 1px solid var(--line);
+}
+:where(body:has(main > #agenda)) #disenos-semanales {
+    background: var(--vanilla);
+    border: 1px solid var(--line);
+    padding-inline: clamp(16px, 4vw, 32px);
+    border-radius: 22px;
+}
+:where(body:has(main > #agenda)) .booking input,
+:where(body:has(main > #agenda)) .booking select,
+:where(body:has(main > #agenda)) .booking textarea {
+    font-family: inherit;
+}
+:where(body:has(main > #agenda)) .booking :is(input, select, textarea):focus-visible,
+:where(body:has(main > #agenda)) :is(a, button):focus-visible {
+    outline: 2px solid #876953;
+    outline-offset: 3px;
+}
+:where(body:has(main > #agenda)) .transfer-card {
+    background: #fffaf7;
+    border-color: var(--line);
+}
+:where(body:has(main > #agenda)) footer {
+    background: var(--vanilla);
+    color: var(--espresso);
+    border-top: 1px solid var(--line);
+}
+@media (max-width: 600px) {
+    :where(body:has(main > #agenda)) main { padding-inline: 18px; }
+    :where(body:has(main > #agenda)) nav a { margin-right: 12px; }
+    :where(body:has(main > #agenda)) .prices article { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    :where(body:has(main > #agenda)) .button,
+    :where(body:has(main > #agenda)) .booking > button { transition: none; }
 }
