@@ -106,15 +106,15 @@
              GALERÍA DE DISEÑOS
         =============================== -->
 
-        <section id="disenos">
-
-            <small>PORTAFOLIO</small>
-
-            <h2>Mis diseños</h2>
-
+        <section id="disenos" class="portfolio-section">
+            <div class="gallery-heading">
+                <small>PORTAFOLIO</small>
+                <h2>Mis diseños</h2>
+                <p>El arte está en cada pequeño detalle.</p>
+            </div>
             {% if photos %}
-            <div class="public-carousel" aria-label="Galería de diseños">
-                <div class="carousel-track" tabindex="0" aria-label="Desliza para ver más diseños">
+            <div class="public-carousel" role="region" aria-label="Galería de diseños">
+                <div class="carousel-track" tabindex="0" aria-label="Desliza o utiliza las flechas para ver más diseños">
                     {% for p in photos %}
                     <figure><img src="{{ url_for('gallery_file', filename=p.file) }}" alt="Diseño de uñas {{ loop.index }}" loading="lazy"></figure>
                     {% endfor %}
@@ -122,26 +122,33 @@
                 {% if photos|length > 1 %}
                 <div class="carousel-controls">
                     <button type="button" data-prev aria-label="Foto anterior">‹</button>
-                    <span data-position aria-live="polite">1 / {{ photos|length }}</span>
+                    <span data-position>1 / {{ photos|length }}</span>
                     <button type="button" data-next aria-label="Foto siguiente">›</button>
                     <button type="button" data-pause aria-label="Pausar carrusel">Pausar</button>
                 </div>
                 {% endif %}
+                <p class="gallery-hint">Presiona una fotografía para ampliarla.</p>
             </div>
-            {% else %}<p>Próximamente, mis diseños y trabajos favoritos.</p>{% endif %}
-
+            {% else %}<p class="gallery-empty">Próximamente, mis diseños y trabajos favoritos.</p>{% endif %}
         </section>
 
-
         <section id="disenos-semanales" class="weekly-section">
-            <small>NUEVAS INSPIRACIONES</small>
-            <h2>Diseños de la semana</h2>
-            <p>Descubre los diseños seleccionados para esta semana.</p>
+            <div class="gallery-heading">
+                <small>✧ WEEKLY COLLECTION ✧</small>
+                <h2>Diseños de la semana</h2>
+                <p>Una nueva inspiración para tu próxima cita.</p>
+            </div>
+            {% if weekly %}
             <div class="weekly-grid">
                 {% for p in weekly %}
-                <figure><img src="{{ url_for('weekly_file', filename=p.file) }}" alt="Diseño semanal {{ loop.index }}" loading="lazy"></figure>
-                {% else %}<p>Pronto publicaremos los diseños de esta semana.</p>{% endfor %}
+                <figure>
+                    <img src="{{ url_for('weekly_file', filename=p.file) }}" alt="Diseño semanal {{ loop.index }}" loading="lazy">
+                    <figcaption>Diseño {{ '%02d'|format(loop.index) }}</figcaption>
+                </figure>
+                {% endfor %}
             </div>
+            {% else %}<p class="gallery-empty">Pronto publicaremos los diseños de esta semana.</p>{% endif %}
+            <p class="weekly-note"><span aria-hidden="true">✧</span> Nueva colección cada semana · Los lunes se renuevan las inspiraciones.</p>
         </section>
 
         <!-- ==============================
