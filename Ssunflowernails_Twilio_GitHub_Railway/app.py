@@ -78,7 +78,7 @@ WEEKLY_HOURS = {
  3: NORMAL_HOURS,  #Jueves
  4: ['17:30', '19:30'],  #Viernes
  5: ['10:00', '13:00'],  #Sabado
- 6: NORMAL_HOURS   #Domingo
+ 6: []             # Domingo: cerrado
 }
 
 HOURS = sorted({
