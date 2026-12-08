@@ -1333,3 +1333,26 @@ body:has(main > #agenda) {
 @media (prefers-reduced-motion: reduce) {
     #disenos .carousel-track { scroll-behavior: auto; }
 }
+
+
+/* FASE 7 — RESERVA EN TRES PASOS (solo página pública) */
+#agenda .booking-wizard { display: block; max-width: 760px; margin: 24px 0; }
+#agenda .booking [hidden] { display: none !important; }
+#agenda .booking-progress { list-style: none; display: flex; gap: 12px; padding: 0; margin: 0 0 22px; justify-content: space-between; }
+#agenda .booking-progress li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: .85rem; color: #654a3c; }
+#agenda .booking-progress li span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #e4cdbb; color: #493c36; font-weight: 600; }
+#agenda .booking-progress li.is-current span, #agenda .booking-progress li.is-complete span { background: #76543f; color: #fff; }
+#agenda .booking-progress li.is-current { font-weight: 700; }
+#agenda .booking-panel { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; padding: clamp(18px,4vw,32px); background: #fffaf7; border: 1px solid #dfcbbd; border-radius: 22px; box-shadow: 0 8px 24px #493c360a; }
+#agenda .booking-heading h3 { font: 500 clamp(28px,4vw,36px)/1.15 'Cormorant Garamond',Georgia,serif; margin: 0 0 8px; color: #493c36; }
+#agenda .booking-heading p { margin: 0; color: #654a3c; }
+#agenda .booking-navigation { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-top: 8px; }
+#agenda .booking-navigation [data-next] { margin-left: auto; }
+#agenda .booking-navigation button, #agenda .booking-submit { border-radius: 999px; }
+#agenda .booking-summary { padding: 20px; background: #e4cdbb; border: 1px solid #c5a58d; border-radius: 16px; color: #493c36; }
+#agenda .booking-summary h4 { font: 500 27px 'Cormorant Garamond',Georgia,serif; margin: 0 0 12px; }
+#agenda .booking-summary dl { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 8px 16px; }
+#agenda .booking-summary dt { font-weight: 600; }
+#agenda .booking-summary dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+#agenda .booking-summary p { border-top: 1px solid #c5a58d; padding-top: 12px; margin-bottom: 0; }
+@media(max-width:600px) { #agenda .booking-panel { grid-template-columns: 1fr; } #agenda .booking-navigation button { padding: 12px 18px; } }
