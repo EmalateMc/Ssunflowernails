@@ -1011,3 +1011,78 @@ body.lightbox-open {
 }
 
 /* FIN LIGHTBOX */
+
+/* =====================================
+   TARJETA HORARIOS DE ATENCIÓN
+===================================== */
+
+.opening-hours-card {
+    background: #fffaf6;
+    border: 1px solid #e4d3c8;
+    border-radius: 18px;
+    padding: 28px 24px;
+    margin: 18px 0 28px;
+    box-shadow: 0 8px 20px rgba(73, 60, 54, 0.08);
+}
+
+.opening-hours-card small {
+    display: block;
+    letter-spacing: 4px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #9a6f52;
+    margin-bottom: 14px;
+}
+
+.opening-hours-card h3 {
+    margin: 0 0 18px;
+    font-size: 2rem;
+    color: #493c36;
+    font-family: Georgia, serif;
+}
+
+.opening-hours-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 0;
+    border-bottom: 1px solid #eaded6;
+}
+
+.opening-hours-row:last-of-type {
+    border-bottom: none;
+}
+
+.opening-hours-row strong {
+    font-size: 1.05rem;
+    color: #493c36;
+}
+
+.opening-hours-row span {
+    color: #6f5b50;
+    line-height: 1.6;
+}
+
+.opening-hours-note {
+    margin-top: 18px;
+    margin-bottom: 0;
+    color: #6f5b50;
+    line-height: 1.6;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .opening-hours-card {
+        padding: 22px 18px;
+    }
+
+    .opening-hours-card h3 {
+        font-size: 1.7rem;
+    }
+
+    .opening-hours-row strong,
+    .opening-hours-row span {
+        font-size: 1rem;
+    }
+}
+
