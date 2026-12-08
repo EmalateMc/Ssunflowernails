@@ -1017,12 +1017,12 @@ body.lightbox-open {
 ===================================== */
 
 .opening-hours-card {
-    background: #c8ae99;
-    border: 1px solid #a3826c;
+    background: #e4cdbb;
+    border: 1px solid #c5a58d;
     border-radius: 22px;
     padding: 28px 24px;
     margin: 24px 0 32px;
-    box-shadow: 0 10px 24px rgba(73, 60, 54, 0.14);
+    box-shadow: 0 8px 25px rgba(73, 60, 54, 0.08);
     max-width: 760px;
 }
 
@@ -1031,15 +1031,16 @@ body.lightbox-open {
     letter-spacing: 4px;
     font-size: 0.82rem;
     font-weight: 700;
-    color: #fff7f1;
+    color: #76543f;
     margin-bottom: 14px;
 }
 
 .opening-hours-card h3 {
     margin: 0 0 18px;
     font-size: 2rem;
-    color: #fffaf6;
+    color: #594337;
     font-family: Georgia, serif;
+    font-weight: 400;
 }
 
 .opening-hours-row {
@@ -1047,7 +1048,7 @@ body.lightbox-open {
     flex-direction: column;
     gap: 6px;
     padding: 14px 0;
-    border-bottom: 1px solid rgba(255, 248, 241, 0.35);
+    border-bottom: 1px solid #c5a58d;
 }
 
 .opening-hours-row:last-of-type {
@@ -1056,18 +1057,19 @@ body.lightbox-open {
 
 .opening-hours-row strong {
     font-size: 1.05rem;
-    color: #fffaf6;
+    color: #594337;
 }
 
 .opening-hours-row span {
-    color: #f8eee8;
+    color: #654a3c;
     line-height: 1.6;
 }
 
 .opening-hours-note {
     margin-top: 18px;
     margin-bottom: 0;
-    color: #fff4ec;
+    font-size: .9rem;
+    color: #654a3c;
     line-height: 1.6;
 }
 
