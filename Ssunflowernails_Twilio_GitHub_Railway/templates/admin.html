@@ -69,7 +69,7 @@
              RESERVAS
         =============================== -->
 
-            <p><a href="/gestion-admin/conexiones">Conectar WhatsApp Business</a></p>
+            <p><a href="/gestion-admin/conexiones">Conectar WhatsApp Business</a> · <a href="#admin-opiniones">Gestionar opiniones</a></p>
             <h2>Política de cambios y cancelaciones</h2>
             <form method="post" action="/gestion-admin/solicitudes"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="action" value="policy"><label>Anticipación mínima (horas)<input type="number" name="hours" min="0" max="168" value="{{ cutoff_hours }}" required></label><button>Guardar política</button></form>
             <h2>Solicitudes de clientas</h2>
@@ -638,6 +638,38 @@
             </section>
 
         <!-- FIN ADMINISTRACIÓN DE FOTOGRAFÍAS -->
+
+            <!-- FASE 8 — MODERACIÓN DE OPINIONES -->
+            <section id="admin-opiniones" class="admin-reviews">
+                <h2>Gestión de opiniones</h2>
+                <p>Revisa las opiniones antes de publicarlas. Las ocultas y pendientes no aparecen en la página pública.</p>
+                <div class="agenda-stats">
+                    {% for status, label in [('pending','Pendientes'),('published','Publicadas'),('hidden','Ocultas')] %}
+                    <div><span>{{ label }}</span><strong>{{ reviews|selectattr('status','equalto',status)|list|length }}</strong></div>
+                    {% endfor %}
+                </div>
+                {% for status, label in [('pending','Pendientes'),('published','Publicadas'),('hidden','Ocultas')] %}
+                <details class="review-admin-group" {% if status == 'pending' %}open{% endif %}>
+                    <summary>{{ label }} ({{ reviews|selectattr('status','equalto',status)|list|length }})</summary>
+                    {% for r in reviews if r.status == status %}
+                    <article class="review-card">
+                        <strong>{{ r.name }}</strong>
+                        <div class="review-stars" aria-label="{{ r.rating }} de 5 estrellas">{{ '★' * r.rating }}{{ '☆' * (5-r.rating) }}</div>
+                        <p class="review-comment">{{ r.comment }}</p>
+                        <form method="post" action="{{ url_for('moderate_review') }}" class="review-admin-actions">
+                            <input type="hidden" name="csrf" value="{{ csrf() }}">
+                            <input type="hidden" name="id" value="{{ r.id }}">
+                            {% if status != 'published' %}<button name="action" value="publish">{{ 'Aprobar y publicar' if status == 'pending' else 'Volver a publicar' }}</button>{% endif %}
+                            {% if status != 'hidden' %}<button name="action" value="hide" class="secondary">Ocultar</button>{% endif %}
+                            <button name="action" value="delete" class="review-delete" onclick="return confirm('¿Eliminar definitivamente esta opinión?')">Eliminar</button>
+                        </form>
+                    </article>
+                    {% else %}<p>No hay opiniones en este estado.</p>{% endfor %}
+                </details>
+                {% endfor %}
+            </section>
+
+
 
 
         <!-- ==============================
