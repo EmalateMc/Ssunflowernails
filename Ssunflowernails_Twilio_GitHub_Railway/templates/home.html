@@ -33,6 +33,7 @@
             <a href="#disenos-semanales">Diseños semanales</a>
             <a href="#agenda">Reservar</a>
             <a href="#sobre">Sobre mí</a>
+            <a href="#opiniones">Opiniones</a>
         </div>
 
     </nav>
@@ -432,6 +433,51 @@
 
         </section>
 
+
+        <!-- FASE 8 — OPINIONES DE CLIENTAS -->
+        <section id="opiniones" class="reviews-section">
+            <div class="reviews-heading">
+                <small>✧ KIND WORDS ✧</small>
+                <h2>Lo que dicen mis clientas</h2>
+                <p>Cada cita es un momento especial. Gracias por confiar en mi trabajo.</p>
+            </div>
+            {% if reviews %}
+            <div class="review-track" tabindex="0" role="region" aria-label="Opiniones publicadas; desliza para ver más">
+                {% for r in reviews %}
+                <article class="review-card">
+                    <div class="review-stars" aria-label="{{ r.rating }} de 5 estrellas">{{ '★' * r.rating }}{{ '☆' * (5-r.rating) }}</div>
+                    <p class="review-comment">“{{ r.comment }}”</p>
+                    <div class="review-author"><span aria-hidden="true">{{ r.name[0]|upper }}</span><strong>{{ r.name }}</strong></div>
+                </article>
+                {% endfor %}
+            </div>
+            {% if reviews|length > 1 %}<p class="review-hint">Desliza para leer más opiniones.</p>{% endif %}
+            {% else %}
+            <p class="review-empty">¿Ya tuviste tu cita? Sé la primera en compartir tu experiencia.</p>
+            {% endif %}
+            {% if review_message %}<p class="notice" role="status">{{ review_message }}</p>{% endif %}
+            <details class="review-form-box" {% if review_message %}open{% endif %}>
+                <summary>Escribe tu opinión ♡</summary>
+                <form method="post" action="{{ url_for('submit_review') }}" class="review-form">
+                    <input type="hidden" name="csrf" value="{{ csrf() }}">
+                    <h3>Cuéntame tu experiencia</h3>
+                    <fieldset class="review-rating"><legend>Tu calificación</legend>
+                        <div class="rating-options">
+                        {% for n in range(5,0,-1) %}
+                            <input type="radio" name="rating" id="rating-{{ n }}" value="{{ n }}" required>
+                            <label for="rating-{{ n }}" title="{{ n }} de 5 estrellas"><span aria-hidden="true">★</span><span class="review-sr">{{ n }} de 5 estrellas</span></label>
+                        {% endfor %}
+                        </div>
+                    </fieldset>
+                    <label>Tu nombre (como quieres que aparezca)<input name="review_name" maxlength="60" required autocomplete="given-name"></label>
+                    <label>Tu experiencia<textarea name="review_comment" rows="4" minlength="10" maxlength="800" required placeholder="Cuéntame cómo fue tu experiencia..."></textarea></label>
+                    <div hidden><label>Dejar vacío<input name="website" tabindex="-1" autocomplete="off"></label></div>
+                    <label class="review-consent"><input type="checkbox" name="publish_consent" value="yes" required> Autorizo publicar mi nombre, calificación y comentario en esta página.</label>
+                    <p class="review-hint">Tu opinión será revisada antes de publicarse. No incluyas teléfonos ni datos privados.</p>
+                    <button type="submit">Enviar opinión</button>
+                </form>
+            </details>
+        </section>
 
         <!-- ==============================
              UBICACIÓN Y CONTACTO
