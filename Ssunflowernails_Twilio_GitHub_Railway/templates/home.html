@@ -8,6 +8,10 @@
 
     <title>{{ name }}</title>
 
+    <!-- Icono de la pestaña del navegador -->
+    <link rel="icon" type="image/jpeg"
+          href="{{ url_for('static', filename='uploads/Logo.jpeg') }}">
+
     <link rel="stylesheet" href="/static/style.css">
 </head>
 
@@ -38,37 +42,25 @@
          PORTADA PRINCIPAL
     =============================== -->
 
-    <header>
-
-        <div>
-
-            <small>MAIPÚ · NAIL ART · BEAUTY</small>
-
-            <h1>
-                El arte está<br>
-                en los detalles.
-            </h1>
-
-            <p>
-                Un momento para ti. Uñas que reflejan tu estilo.
-            </p>
-
-            <a class="button" href="#agenda">
-                Reserva tu hora
-            </a>
-
+    <header class="premium-hero">
+        <div class="hero-copy">
+            <small class="hero-eyebrow">MAIPÚ · NAIL ART · BEAUTY</small>
+            <h1>El arte está<br><em>en los detalles.</em></h1>
+            <p>Un momento para ti. Uñas que reflejan tu estilo.</p>
+            <div class="hero-actions">
+                <a class="button" href="#agenda">Reserva tu hora <span aria-hidden="true">♡</span></a>
+                <a class="hero-link" href="#disenos">Ver mis diseños <span aria-hidden="true">→</span></a>
+            </div>
+            <p class="hero-note">Manicura personalizada · Atención previa reserva</p>
         </div>
-
-
-        <!-- Imagen decorativa de portada -->
-
         <div class="heroart">
-    <img 
-        src="{{ url_for('static', filename='uploads/Logo.jpeg') }}" 
-        alt="SSUNFLOWER NAILS MANICURA"
-        class="hero-logo"
-    >
-</div>
+            <div class="hero-frame">
+                <span class="hero-sparkle hero-sparkle-top" aria-hidden="true">✧</span>
+                <img src="{{ url_for('static', filename='uploads/Logo.jpeg') }}"
+                     alt="Ssunflowernails Manicura" class="hero-logo">
+                <span class="hero-sparkle hero-sparkle-bottom" aria-hidden="true">✧</span>
+            </div>
+        </div>
     </header>
 
 
@@ -164,16 +156,15 @@
 
             <div class="opening-hours-card">
                 <small>OPENING HOURS</small>
-
-                <h3>Horarios de atencion</h3>
+                <h3>Horarios de atención</h3>
 
                 <div class="opening-hours-row">
-                    <strong>Lunes, Martes, Jueves y Domingo</strong>
+                    <strong>Lunes, martes, jueves y domingo</strong>
                     <span>09:00, 11:00, 13:00, 15:00, 17:00 y 19:00 hrs.</span>
                 </div>
 
                 <div class="opening-hours-row">
-                    <strong>Miércoles y Viernes</strong>
+                    <strong>Miércoles y viernes</strong>
                     <span>17:30 y 19:30 hrs.</span>
                 </div>
 
@@ -183,10 +174,11 @@
                 </div>
 
                 <p class="opening-hours-note">
-                    Atencion previa reserva. Cada cita dura 2 horas.
-                    Selecciona tu servicio, fecha y horario disponible
+                    Atención previa reserva. Cada cita dura 2 horas.
+                    Selecciona tu servicio, fecha y horario disponible.
                 </p>
             </div>
+
 
             <!-- Mensajes del sistema -->
 
