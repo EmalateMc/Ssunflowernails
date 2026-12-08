@@ -1207,3 +1207,129 @@ body:has(main > #agenda) {
     :where(body:has(main > #agenda)) .button,
     :where(body:has(main > #agenda)) .booking > button { transition: none; }
 }
+
+/* =====================================
+   FASE 3 — PORTADA SOFT LATTE PREMIUM
+===================================== */
+.premium-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 80px);
+    align-items: center;
+    padding: clamp(48px, 8vw, 110px) 9%;
+    background: linear-gradient(125deg, #fbf8f4, #f3e7dc 55%, #e4cdbb);
+    overflow: hidden;
+}
+.premium-hero .hero-copy { min-width: 0; }
+.premium-hero .hero-eyebrow { display: inline-block; color: #76543f; letter-spacing: 3px; }
+.premium-hero h1 { font-size: clamp(44px, 6vw, 88px); line-height: .98; margin: 24px 0; }
+.premium-hero h1 em { color: #876953; font-weight: inherit; }
+.premium-hero .hero-copy > p { max-width: 420px; font-size: 1.08rem; color: #654a3c; }
+.premium-hero .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 24px; margin: 28px 0 18px; }
+.premium-hero .hero-actions .button { background: #76543f; color: #fff; border-radius: 999px; padding: 14px 26px; }
+.premium-hero .hero-actions .button:hover { background: #594337; }
+.premium-hero .hero-link { color: #654a3c; border-bottom: 1px solid #b7957d; padding: 5px 0; }
+.premium-hero .hero-link:hover { color: #493c36; }
+.premium-hero .hero-copy .hero-note { font-size: .83rem; color: #76543f; }
+.premium-hero .heroart { min-width: 0; }
+.premium-hero .hero-frame { position: relative; width: min(100%, 430px); aspect-ratio: 1; padding: 16px; border: 1px solid #b7957d; border-radius: 50%; background: #fffaf766; }
+.premium-hero .hero-logo { width: 100%; height: 100%; object-fit: contain; box-shadow: 0 12px 32px #493c361a; }
+.premium-hero .hero-sparkle { position: absolute; z-index: 2; color: #876953; font: 36px Georgia, serif; letter-spacing: 0; line-height: 1; }
+.premium-hero .hero-sparkle-top { top: 4%; right: 5%; }
+.premium-hero .hero-sparkle-bottom { bottom: 5%; left: 3%; font-size: 28px; }
+@media (max-width: 760px) {
+    .premium-hero { grid-template-columns: 1fr; padding: 44px 24px; text-align: center; }
+    .premium-hero .hero-copy > p { margin-inline: auto; }
+    .premium-hero .hero-actions { justify-content: center; }
+    .premium-hero .hero-frame { width: min(100%, 290px); padding: 12px; }
+    .premium-hero h1 { font-size: clamp(40px, 9vw, 60px); }
+}
+
+/* =====================================
+   FASES 5 Y 6 - GALERÍAS SOFT LATTE
+   Solo página pública
+===================================== */
+#disenos .gallery-heading,
+#disenos-semanales .gallery-heading { text-align: center; }
+.gallery-heading h2 { margin-bottom: 10px; }
+.gallery-heading p { color: #654a3c; margin: 0 0 24px; }
+#disenos .public-carousel { max-width: 100%; margin: 0 auto; }
+#disenos .carousel-track {
+    --gallery-gap: 16px;
+    display: flex;
+    gap: var(--gallery-gap);
+    background: #f3e7dc;
+    padding: 16px;
+    scroll-padding-inline: 16px;
+    border: 1px solid #dfcbbd;
+    border-radius: 22px;
+    overscroll-behavior-inline: contain;
+}
+#disenos .carousel-track figure {
+    flex: 0 0 calc((100% - 2 * var(--gallery-gap)) / 3);
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #fffaf6;
+}
+#disenos .carousel-track img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: contain;
+    background: #fffaf6;
+}
+#disenos .carousel-controls button {
+    border-radius: 999px;
+    background: #76543f;
+    color: #fff;
+    min-height: 44px;
+    min-width: 44px;
+}
+#disenos .carousel-controls button[data-prev],
+#disenos .carousel-controls button[data-next] { font-size: 24px; line-height: 1; }
+#disenos .carousel-controls button[data-pause] { background: #e4cdbb; color: #493c36; }
+#disenos .carousel-controls[hidden] { display: none; }
+#disenos .carousel-controls span { color: #654a3c; font-variant-numeric: tabular-nums; }
+#disenos .gallery-hint { text-align: center; font-size: .9rem; color: #654a3c; }
+#disenos-semanales.weekly-section {
+    background: linear-gradient(135deg, #f8eee8, #eedcd8);
+    border: 1px solid #d5bdb4;
+    border-radius: 24px;
+    padding: clamp(22px, 5vw, 44px);
+    margin-block: 20px;
+}
+#disenos-semanales .weekly-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+    gap: 18px;
+}
+#disenos-semanales .weekly-grid figure {
+    background: #fffaf6;
+    border: 1px solid #dfcbbd;
+    border-radius: 16px;
+    padding: 8px;
+    min-width: 0;
+    max-width: 340px;
+    width: 100%;
+    justify-self: center;
+    box-shadow: 0 5px 15px #493c360a;
+}
+#disenos-semanales .weekly-grid img { border: 0; border-radius: 10px; background: #f3e7dc; object-fit: contain; }
+#disenos-semanales figcaption { text-align: center; padding: 10px 4px 4px; color: #654a3c; font-size: .85rem; }
+#disenos-semanales .weekly-note { border-top: 1px solid #d5bdb4; padding-top: 18px; margin: 24px 0 0; text-align: center; color: #654a3c; font-size: .9rem; }
+.gallery-empty { padding: 20px; text-align: center; color: #654a3c; background: #fffaf6; border: 1px dashed #c5a58d; border-radius: 14px; }
+#disenos img:focus-visible, #disenos-semanales img:focus-visible { outline: 3px solid #876953; outline-offset: -3px; }
+@media (max-width: 780px) {
+    #disenos .carousel-track figure { flex-basis: calc((100% - var(--gallery-gap)) / 2); }
+}
+@media (max-width: 480px) {
+    #disenos .carousel-track { --gallery-gap: 10px; padding: 10px; scroll-padding-inline: 10px; }
+    #disenos .carousel-track figure { flex-basis: 78%; }
+    #disenos-semanales .weekly-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    #disenos-semanales .weekly-grid figure { padding: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #disenos .carousel-track { scroll-behavior: auto; }
+}
