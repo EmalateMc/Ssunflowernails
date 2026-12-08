@@ -407,12 +407,70 @@ def notification_worker():
             app.logger.exception('Error del trabajador de notificaciones')
         time.sleep(3)
 
+with db() as c:
+    c.execute("""CREATE TABLE IF NOT EXISTS reviews (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
+        comment TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','published','hidden')),
+        created REAL NOT NULL
+    )""")
+    c.execute('CREATE INDEX IF NOT EXISTS reviews_status_created ON reviews(status, created)')
+
+# OPINIONES DE CLIENTAS
+
+@app.post('/reviews')
+def submit_review():
+    def finish(message):
+        session['review_message'] = message
+        return redirect('/#opiniones')
+
+    if request.form.get('website', '').strip():
+        return finish('No se pudo enviar la opinión.')
+    name = request.form.get('review_name', '').strip()
+    comment = request.form.get('review_comment', '').strip()
+    rating = request.form.get('rating', '')
+    if not (1 <= len(name) <= 60 and 10 <= len(comment) <= 800 and rating in ('1','2','3','4','5')):
+        return finish('Completa el nombre, la calificación y un comentario de 10 a 800 caracteres.')
+    if request.form.get('publish_consent') != 'yes':
+        return finish('Debes autorizar la publicación de tu nombre y opinión.')
+    now = time.time()
+    if now - session.get('last_review', 0) < 120:
+        return finish('Espera dos minutos antes de enviar otra opinión.')
+    with db() as c:
+        c.execute('BEGIN IMMEDIATE')
+        if c.execute('SELECT 1 FROM reviews WHERE name=? AND comment=? AND created>?', (name, comment, now-86400)).fetchone():
+            return finish('Esta opinión ya fue recibida.')
+        c.execute('INSERT INTO reviews(name,rating,comment,created) VALUES(?,?,?,?)', (name,int(rating),comment,now))
+    session['last_review'] = now
+    return finish('¡Gracias por tu opinión! Belén la revisará antes de publicarla.')
+
+@app.post('/gestion-admin/opiniones')
+def moderate_review():
+    if not session.get('admin'):
+        abort(403)
+    action = request.form.get('action', '')
+    review_id = request.form.get('id', type=int)
+    if not review_id or action not in ('publish','hide','delete'):
+        abort(400)
+    with db() as c:
+        if action == 'delete':
+            result = c.execute('DELETE FROM reviews WHERE id=?', (review_id,))
+        else:
+            result = c.execute('UPDATE reviews SET status=? WHERE id=?', ('published' if action == 'publish' else 'hidden', review_id))
+        if not result.rowcount:
+            abort(404)
+    flash('Opinión actualizada correctamente.')
+    return redirect('/gestion-admin#admin-opiniones')
+
 # PÁGINA PRINCIPAL
  
 @app.get('/')
 def home():
     with db() as c:
         weekly = c.execute('SELECT * FROM weekly_photos WHERE week=? ORDER BY id DESC', (current_week(),)).fetchall()
+        reviews = c.execute("SELECT name, rating, comment FROM reviews WHERE status='published' ORDER BY created DESC, id DESC").fetchall()
         photos = c.execute(
             'SELECT * FROM photos'
         ).fetchall()
@@ -421,6 +479,7 @@ def home():
         'home.html',
         services=SERVICES,
         photos=photos, weekly=weekly,
+        reviews=reviews, review_message=session.pop('review_message', None),
         today=today().isoformat(),
  
         name=os.getenv(
@@ -627,6 +686,7 @@ def admin():
         return render_template(
             'admin.html',
  
+            reviews=c.execute("SELECT * FROM reviews ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'published' THEN 1 ELSE 2 END, created DESC, id DESC").fetchall(),
             bookings=c.execute(
                 'SELECT * FROM bookings ORDER BY day, hour'
             ).fetchall(),
