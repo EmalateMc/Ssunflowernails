@@ -8,6 +8,10 @@
 
     <title>{{ name }}</title>
 
+    <!-- Icono de la pestaña del navegador -->
+    <link rel="icon" type="image/jpeg"
+          href="{{ url_for('static', filename='uploads/Logo.jpeg') }}">
+
     <link rel="stylesheet" href="/static/style.css">
 </head>
 
@@ -29,6 +33,7 @@
             <a href="#disenos-semanales">Diseños semanales</a>
             <a href="#agenda">Reservar</a>
             <a href="#sobre">Sobre mí</a>
+            <a href="#opiniones">Opiniones</a>
         </div>
 
     </nav>
@@ -38,37 +43,25 @@
          PORTADA PRINCIPAL
     =============================== -->
 
-    <header>
-
-        <div>
-
-            <small>MAIPÚ · NAIL ART · BEAUTY</small>
-
-            <h1>
-                El arte está<br>
-                en los detalles.
-            </h1>
-
-            <p>
-                Un momento para ti. Uñas que reflejan tu estilo.
-            </p>
-
-            <a class="button" href="#agenda">
-                Reserva tu hora
-            </a>
-
+    <header class="premium-hero">
+        <div class="hero-copy">
+            <small class="hero-eyebrow">MAIPÚ · NAIL ART · BEAUTY</small>
+            <h1>El arte está<br><em>en los detalles.</em></h1>
+            <p>Un momento para ti. Uñas que reflejan tu estilo.</p>
+            <div class="hero-actions">
+                <a class="button" href="#agenda">Reserva tu hora <span aria-hidden="true">♡</span></a>
+                <a class="hero-link" href="#disenos">Ver mis diseños <span aria-hidden="true">→</span></a>
+            </div>
+            <p class="hero-note">Manicura personalizada · Atención previa reserva</p>
         </div>
-
-
-        <!-- Imagen decorativa de portada -->
-
         <div class="heroart">
-    <img 
-        src="{{ url_for('static', filename='uploads/Logo.jpeg') }}" 
-        alt="SSUNFLOWER NAILS MANICURA"
-        class="hero-logo"
-    >
-</div>
+            <div class="hero-frame">
+                <span class="hero-sparkle hero-sparkle-top" aria-hidden="true">✧</span>
+                <img src="{{ url_for('static', filename='uploads/Logo.jpeg') }}"
+                     alt="Ssunflowernails Manicura" class="hero-logo">
+                <span class="hero-sparkle hero-sparkle-bottom" aria-hidden="true">✧</span>
+            </div>
+        </div>
     </header>
 
 
@@ -114,15 +107,15 @@
              GALERÍA DE DISEÑOS
         =============================== -->
 
-        <section id="disenos">
-
-            <small>PORTAFOLIO</small>
-
-            <h2>Mis diseños</h2>
-
+        <section id="disenos" class="portfolio-section">
+            <div class="gallery-heading">
+                <small>PORTAFOLIO</small>
+                <h2>Mis diseños</h2>
+                <p>El arte está en cada pequeño detalle.</p>
+            </div>
             {% if photos %}
-            <div class="public-carousel" aria-label="Galería de diseños">
-                <div class="carousel-track" tabindex="0" aria-label="Desliza para ver más diseños">
+            <div class="public-carousel" role="region" aria-label="Galería de diseños">
+                <div class="carousel-track" tabindex="0" aria-label="Desliza o utiliza las flechas para ver más diseños">
                     {% for p in photos %}
                     <figure><img src="{{ url_for('gallery_file', filename=p.file) }}" alt="Diseño de uñas {{ loop.index }}" loading="lazy"></figure>
                     {% endfor %}
@@ -130,26 +123,33 @@
                 {% if photos|length > 1 %}
                 <div class="carousel-controls">
                     <button type="button" data-prev aria-label="Foto anterior">‹</button>
-                    <span data-position aria-live="polite">1 / {{ photos|length }}</span>
+                    <span data-position>1 / {{ photos|length }}</span>
                     <button type="button" data-next aria-label="Foto siguiente">›</button>
                     <button type="button" data-pause aria-label="Pausar carrusel">Pausar</button>
                 </div>
                 {% endif %}
+                <p class="gallery-hint">Presiona una fotografía para ampliarla.</p>
             </div>
-            {% else %}<p>Próximamente, mis diseños y trabajos favoritos.</p>{% endif %}
-
+            {% else %}<p class="gallery-empty">Próximamente, mis diseños y trabajos favoritos.</p>{% endif %}
         </section>
 
-
         <section id="disenos-semanales" class="weekly-section">
-            <small>NUEVAS INSPIRACIONES</small>
-            <h2>Diseños de la semana</h2>
-            <p>Descubre los diseños seleccionados para esta semana.</p>
+            <div class="gallery-heading">
+                <small>✧ WEEKLY COLLECTION ✧</small>
+                <h2>Diseños de la semana</h2>
+                <p>Una nueva inspiración para tu próxima cita.</p>
+            </div>
+            {% if weekly %}
             <div class="weekly-grid">
                 {% for p in weekly %}
-                <figure><img src="{{ url_for('weekly_file', filename=p.file) }}" alt="Diseño semanal {{ loop.index }}" loading="lazy"></figure>
-                {% else %}<p>Pronto publicaremos los diseños de esta semana.</p>{% endfor %}
+                <figure>
+                    <img src="{{ url_for('weekly_file', filename=p.file) }}" alt="Diseño semanal {{ loop.index }}" loading="lazy">
+                    <figcaption>Diseño {{ '%02d'|format(loop.index) }}</figcaption>
+                </figure>
+                {% endfor %}
             </div>
+            {% else %}<p class="gallery-empty">Pronto publicaremos los diseños de esta semana.</p>{% endif %}
+            <p class="weekly-note"><span aria-hidden="true">✧</span> Nueva colección cada semana · Los lunes se renuevan las inspiraciones.</p>
         </section>
 
         <!-- ==============================
@@ -164,16 +164,15 @@
 
             <div class="opening-hours-card">
                 <small>OPENING HOURS</small>
-
-                <h3>Horarios de atencion</h3>
+                <h3>Horarios de atención</h3>
 
                 <div class="opening-hours-row">
-                    <strong>Lunes, Martes, Jueves y Domingo</strong>
+                    <strong>Lunes, martes y jueves</strong>
                     <span>09:00, 11:00, 13:00, 15:00, 17:00 y 19:00 hrs.</span>
                 </div>
 
                 <div class="opening-hours-row">
-                    <strong>Miércoles y Viernes</strong>
+                    <strong>Miércoles y viernes</strong>
                     <span>17:30 y 19:30 hrs.</span>
                 </div>
 
@@ -182,11 +181,17 @@
                     <span>10:00 y 13:00 hrs.</span>
                 </div>
 
+                <div class="opening-hours-row">
+                    <strong>Domingo</strong>
+                    <span>Cerrado · Día de descanso</span>
+                </div>
+
                 <p class="opening-hours-note">
-                    Atencion previa reserva. Cada cita dura 2 horas.
-                    Selecciona tu servicio, fecha y horario disponible
+                    Atención previa reserva. Cada cita dura 2 horas.
+                    Selecciona tu servicio, fecha y horario disponible.
                 </p>
             </div>
+
 
             <!-- Mensajes del sistema -->
 
@@ -233,6 +238,13 @@
                 >
 
 
+                <ol class="booking-progress wide" aria-label="Pasos de reserva" hidden>
+                    <li><span>1</span> Tu cita</li>
+                    <li><span>2</span> Tu diseño</li>
+                    <li><span>3</span> Tu abono</li>
+                </ol>
+                <div class="booking-panel wide" data-booking-step="0">
+                    <div class="booking-heading wide"><h3 tabindex="-1">Elige tu momento</h3><p>Selecciona el servicio, la fecha y la hora.</p></div>
                 <!-- Selección del servicio -->
 
                 <label>
@@ -287,6 +299,10 @@
                 </label>
 
 
+                    <div class="booking-navigation wide" hidden><button type="button" data-next>Continuar →</button></div>
+                </div>
+                <div class="booking-panel wide" data-booking-step="1">
+                    <div class="booking-heading wide"><h3 tabindex="-1">Cuéntame sobre ti</h3><p>Completa tus datos y comparte tu inspiración.</p></div>
                 <!-- Datos del cliente -->
 
                 <label>
@@ -331,13 +347,22 @@
                 </div>
 
 
+                    <div class="booking-navigation wide" hidden><button type="button" class="secondary" data-back>Volver</button><button type="button" data-next>Continuar →</button></div>
+                </div>
+                <div class="booking-panel wide" data-booking-step="2">
+                    <div class="booking-heading wide"><h3 tabindex="-1">Confirma tu momento</h3><p>Revisa tu cita y adjunta el comprobante.</p></div>
+                    <div class="booking-summary wide" hidden>
+                        <h4>Resumen de tu cita</h4>
+                        <dl><dt>Servicio</dt><dd data-summary="service"></dd><dt>Fecha</dt><dd data-summary="day"></dd><dt>Hora</dt><dd data-summary="hour"></dd><dt>Nombre</dt><dd data-summary="name"></dd></dl>
+                        <p>Abono mínimo: <strong>$3.000</strong></p>
+                    </div>
                 <div class="wide transfer-card">
                     <small>RESERVA TU HORA</small><h3>Datos para el abono</h3>
                     <p>Realiza la transferencia y adjunta el comprobante para solicitar tu reserva. La cita queda pendiente de revisión del abono.</p>
                     <dl><dt>Titular</dt><dd>Belen Alejandra Venegas Pinilla</dd><dt>RUT</dt><dd>21.754.210-3</dd><dt>Tipo de cuenta</dt><dd>Cuenta Corriente</dd><dt>Número de cuenta</dt><dd>0 000 90 58724 2</dd><dt>Banco</dt><dd>Banco Santander</dd><dt>Correo para transferencia</dt><dd>belen.venegas60@gmail.com</dd></dl>
                     <button type="button" id="copy-bank">Copiar datos de transferencia</button><span id="copy-result" role="status"></span>
                 </div>
-                <label class="wide">Comprobante de abono minimo 3.000 (obligatorio)
+                <label class="wide">Comprobante de abono mínimo $3.000 (obligatorio)
                     <input type="file" name="receipt" accept="image/jpeg,image/png,image/webp,application/pdf" required>
                     <small>JPG, PNG, WEBP o PDF · máximo 8 MB.</small>
                 </label>
@@ -353,12 +378,14 @@
                 <!-- Confirmación -->
 
                 <button
-                    class="wide"
+                    class="wide booking-submit" type="submit"
                     {% if not hours_configured %}disabled{% endif %}
                 >
                     Solicitar reserva
                 </button>
 
+                    <div class="booking-navigation wide" hidden><button type="button" class="secondary" data-back>← Volver</button></div>
+                </div>
             </form>
 
         </section>
@@ -411,6 +438,51 @@
 
         </section>
 
+
+        <!-- FASE 8 — OPINIONES DE CLIENTAS -->
+        <section id="opiniones" class="reviews-section">
+            <div class="reviews-heading">
+                <small>✧ KIND WORDS ✧</small>
+                <h2>Lo que dicen mis clientas</h2>
+                <p>Cada cita es un momento especial. Gracias por confiar en mi trabajo.</p>
+            </div>
+            {% if reviews %}
+            <div class="review-track" tabindex="0" role="region" aria-label="Opiniones publicadas; desliza para ver más">
+                {% for r in reviews %}
+                <article class="review-card">
+                    <div class="review-stars" aria-label="{{ r.rating }} de 5 estrellas">{{ '★' * r.rating }}{{ '☆' * (5-r.rating) }}</div>
+                    <p class="review-comment">“{{ r.comment }}”</p>
+                    <div class="review-author"><span aria-hidden="true">{{ r.name[0]|upper }}</span><strong>{{ r.name }}</strong></div>
+                </article>
+                {% endfor %}
+            </div>
+            {% if reviews|length > 1 %}<p class="review-hint">Desliza para leer más opiniones.</p>{% endif %}
+            {% else %}
+            <p class="review-empty">¿Ya tuviste tu cita? Sé la primera en compartir tu experiencia.</p>
+            {% endif %}
+            {% if review_message %}<p class="notice" role="status">{{ review_message }}</p>{% endif %}
+            <details class="review-form-box" {% if review_message %}open{% endif %}>
+                <summary>Escribe tu opinión ♡</summary>
+                <form method="post" action="{{ url_for('submit_review') }}" class="review-form">
+                    <input type="hidden" name="csrf" value="{{ csrf() }}">
+                    <h3>Cuéntame tu experiencia</h3>
+                    <fieldset class="review-rating"><legend>Tu calificación</legend>
+                        <div class="rating-options">
+                        {% for n in range(5,0,-1) %}
+                            <input type="radio" name="rating" id="rating-{{ n }}" value="{{ n }}" required>
+                            <label for="rating-{{ n }}" title="{{ n }} de 5 estrellas"><span aria-hidden="true">★</span><span class="review-sr">{{ n }} de 5 estrellas</span></label>
+                        {% endfor %}
+                        </div>
+                    </fieldset>
+                    <label>Tu nombre (como quieres que aparezca)<input name="review_name" maxlength="60" required autocomplete="given-name"></label>
+                    <label>Tu experiencia<textarea name="review_comment" rows="4" minlength="10" maxlength="800" required placeholder="Cuéntame cómo fue tu experiencia..."></textarea></label>
+                    <div hidden><label>Dejar vacío<input name="website" tabindex="-1" autocomplete="off"></label></div>
+                    <label class="review-consent"><input type="checkbox" name="publish_consent" value="yes" required> Autorizo publicar mi nombre, calificación y comentario en esta página.</label>
+                    <p class="review-hint">Tu opinión será revisada antes de publicarse. No incluyas teléfonos ni datos privados.</p>
+                    <button type="submit">Enviar opinión</button>
+                </form>
+            </details>
+        </section>
 
         <!-- ==============================
              UBICACIÓN Y CONTACTO
@@ -504,83 +576,7 @@
          CARGA DE HORARIOS DISPONIBLES
     =============================== -->
 
-    <script>
-
-        // Elementos del formulario
-
-        const d = document.querySelector('#day');
-        const h = document.querySelector('#hour');
-
-
-        // Detectar cambio de fecha
-
-        d.addEventListener('change', async () => {
-
-            // Mostrar mensaje de carga
-
-            h.replaceChildren(
-                new Option('Cargando…', '')
-            );
-
-            try {
-
-                // Consultar horarios disponibles al servidor
-
-                const r = await fetch(
-                    '/slots?day=' + encodeURIComponent(d.value)
-                );
-
-                const a = await r.json();
-
-
-                // Actualizar opciones del selector
-
-                h.replaceChildren(
-                    new Option(
-                        a.length
-                            ? 'Selecciona un horario'
-                            : 'Sin horarios disponibles',
-                        ''
-                    )
-                );
-
-
-                // Agregar horarios disponibles
-
-                a.forEach(x => {
-
-                    h.add(
-                        new Option(x, x)
-                    );
-
-                });
-
-            } catch (e) {
-
-                // Mostrar error de conexión
-
-                h.replaceChildren(
-                    new Option('Error, vuelve a intentar', '')
-                );
-
-            }
-
-        });
-
-        const refs = document.getElementById('references'), preview = document.getElementById('reference-preview'), status = document.getElementById('reference-status');
-        let selected = [], urls = [];
-        function updateRefs(files) {
-            const accepted = files.filter(f => ['image/jpeg','image/png','image/webp'].includes(f.type) && f.size <= 8*1024*1024);
-            selected = accepted.slice(0,5); const dt = new DataTransfer(); selected.forEach(f=>dt.items.add(f)); refs.files=dt.files;
-            urls.forEach(URL.revokeObjectURL); urls=[]; preview.replaceChildren();
-            selected.forEach((f,i)=>{const wrap=document.createElement('div'), img=document.createElement('img'), btn=document.createElement('button'); const u=URL.createObjectURL(f); urls.push(u); img.src=u; img.alt='Referencia '+(i+1); btn.type='button'; btn.textContent='Quitar'; btn.onclick=()=>updateRefs(selected.filter((_,j)=>j!==i)); wrap.append(img,btn);preview.append(wrap);});
-            status.textContent=files.length>selected.length?'Máximo 5 imágenes válidas de hasta 8 MB.':'';
-        }
-        document.getElementById('add-reference').addEventListener('click',()=>refs.click());
-        refs.addEventListener('change',()=>updateRefs([...selected,...refs.files]));
-        document.getElementById('reference-box').addEventListener('paste',e=>{const files=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'));if(files.length){e.preventDefault();updateRefs([...selected,...files]);}});
-        document.getElementById('copy-bank').onclick=async()=>{try{await navigator.clipboard.writeText(document.querySelector('.transfer-card dl').innerText);document.getElementById('copy-result').textContent=' Datos copiados.';}catch{document.getElementById('copy-result').textContent=' Selecciona y copia los datos manualmente.';}};
-    </script>
+    <script src="{{ url_for('static', filename='booking.js') }}" defer></script>
 
     <script src="{{ url_for('static', filename='carousel.js') }}" defer></script>
 
