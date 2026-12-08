@@ -232,6 +232,13 @@
                 >
 
 
+                <ol class="booking-progress wide" aria-label="Pasos de reserva" hidden>
+                    <li><span>1</span> Tu cita</li>
+                    <li><span>2</span> Tu diseño</li>
+                    <li><span>3</span> Tu abono</li>
+                </ol>
+                <div class="booking-panel wide" data-booking-step="0">
+                    <div class="booking-heading wide"><h3 tabindex="-1">Elige tu momento</h3><p>Selecciona el servicio, la fecha y la hora.</p></div>
                 <!-- Selección del servicio -->
 
                 <label>
@@ -286,6 +293,10 @@
                 </label>
 
 
+                    <div class="booking-navigation wide" hidden><button type="button" data-next>Continuar →</button></div>
+                </div>
+                <div class="booking-panel wide" data-booking-step="1">
+                    <div class="booking-heading wide"><h3 tabindex="-1">Cuéntame sobre ti</h3><p>Completa tus datos y comparte tu inspiración.</p></div>
                 <!-- Datos del cliente -->
 
                 <label>
@@ -330,13 +341,22 @@
                 </div>
 
 
+                    <div class="booking-navigation wide" hidden><button type="button" class="secondary" data-back>Volver</button><button type="button" data-next>Continuar →</button></div>
+                </div>
+                <div class="booking-panel wide" data-booking-step="2">
+                    <div class="booking-heading wide"><h3 tabindex="-1">Confirma tu momento</h3><p>Revisa tu cita y adjunta el comprobante.</p></div>
+                    <div class="booking-summary wide" hidden>
+                        <h4>Resumen de tu cita</h4>
+                        <dl><dt>Servicio</dt><dd data-summary="service"></dd><dt>Fecha</dt><dd data-summary="day"></dd><dt>Hora</dt><dd data-summary="hour"></dd><dt>Nombre</dt><dd data-summary="name"></dd></dl>
+                        <p>Abono mínimo: <strong>$3.000</strong></p>
+                    </div>
                 <div class="wide transfer-card">
                     <small>RESERVA TU HORA</small><h3>Datos para el abono</h3>
                     <p>Realiza la transferencia y adjunta el comprobante para solicitar tu reserva. La cita queda pendiente de revisión del abono.</p>
                     <dl><dt>Titular</dt><dd>Belen Alejandra Venegas Pinilla</dd><dt>RUT</dt><dd>21.754.210-3</dd><dt>Tipo de cuenta</dt><dd>Cuenta Corriente</dd><dt>Número de cuenta</dt><dd>0 000 90 58724 2</dd><dt>Banco</dt><dd>Banco Santander</dd><dt>Correo para transferencia</dt><dd>belen.venegas60@gmail.com</dd></dl>
                     <button type="button" id="copy-bank">Copiar datos de transferencia</button><span id="copy-result" role="status"></span>
                 </div>
-                <label class="wide">Comprobante de abono minimo 3.000 (obligatorio)
+                <label class="wide">Comprobante de abono mínimo $3.000 (obligatorio)
                     <input type="file" name="receipt" accept="image/jpeg,image/png,image/webp,application/pdf" required>
                     <small>JPG, PNG, WEBP o PDF · máximo 8 MB.</small>
                 </label>
@@ -352,12 +372,14 @@
                 <!-- Confirmación -->
 
                 <button
-                    class="wide"
+                    class="wide booking-submit" type="submit"
                     {% if not hours_configured %}disabled{% endif %}
                 >
                     Solicitar reserva
                 </button>
 
+                    <div class="booking-navigation wide" hidden><button type="button" class="secondary" data-back>← Volver</button></div>
+                </div>
             </form>
 
         </section>
@@ -503,83 +525,7 @@
          CARGA DE HORARIOS DISPONIBLES
     =============================== -->
 
-    <script>
-
-        // Elementos del formulario
-
-        const d = document.querySelector('#day');
-        const h = document.querySelector('#hour');
-
-
-        // Detectar cambio de fecha
-
-        d.addEventListener('change', async () => {
-
-            // Mostrar mensaje de carga
-
-            h.replaceChildren(
-                new Option('Cargando…', '')
-            );
-
-            try {
-
-                // Consultar horarios disponibles al servidor
-
-                const r = await fetch(
-                    '/slots?day=' + encodeURIComponent(d.value)
-                );
-
-                const a = await r.json();
-
-
-                // Actualizar opciones del selector
-
-                h.replaceChildren(
-                    new Option(
-                        a.length
-                            ? 'Selecciona un horario'
-                            : 'Sin horarios disponibles',
-                        ''
-                    )
-                );
-
-
-                // Agregar horarios disponibles
-
-                a.forEach(x => {
-
-                    h.add(
-                        new Option(x, x)
-                    );
-
-                });
-
-            } catch (e) {
-
-                // Mostrar error de conexión
-
-                h.replaceChildren(
-                    new Option('Error, vuelve a intentar', '')
-                );
-
-            }
-
-        });
-
-        const refs = document.getElementById('references'), preview = document.getElementById('reference-preview'), status = document.getElementById('reference-status');
-        let selected = [], urls = [];
-        function updateRefs(files) {
-            const accepted = files.filter(f => ['image/jpeg','image/png','image/webp'].includes(f.type) && f.size <= 8*1024*1024);
-            selected = accepted.slice(0,5); const dt = new DataTransfer(); selected.forEach(f=>dt.items.add(f)); refs.files=dt.files;
-            urls.forEach(URL.revokeObjectURL); urls=[]; preview.replaceChildren();
-            selected.forEach((f,i)=>{const wrap=document.createElement('div'), img=document.createElement('img'), btn=document.createElement('button'); const u=URL.createObjectURL(f); urls.push(u); img.src=u; img.alt='Referencia '+(i+1); btn.type='button'; btn.textContent='Quitar'; btn.onclick=()=>updateRefs(selected.filter((_,j)=>j!==i)); wrap.append(img,btn);preview.append(wrap);});
-            status.textContent=files.length>selected.length?'Máximo 5 imágenes válidas de hasta 8 MB.':'';
-        }
-        document.getElementById('add-reference').addEventListener('click',()=>refs.click());
-        refs.addEventListener('change',()=>updateRefs([...selected,...refs.files]));
-        document.getElementById('reference-box').addEventListener('paste',e=>{const files=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'));if(files.length){e.preventDefault();updateRefs([...selected,...files]);}});
-        document.getElementById('copy-bank').onclick=async()=>{try{await navigator.clipboard.writeText(document.querySelector('.transfer-card dl').innerText);document.getElementById('copy-result').textContent=' Datos copiados.';}catch{document.getElementById('copy-result').textContent=' Selecciona y copia los datos manualmente.';}};
-    </script>
+    <script src="{{ url_for('static', filename='booking.js') }}" defer></script>
 
     <script src="{{ url_for('static', filename='carousel.js') }}" defer></script>
 
