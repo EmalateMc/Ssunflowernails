@@ -290,7 +290,13 @@
                             </p>
 
                             <p>
-                                WhatsApp: {{ b.phone }}
+                                WhatsApp:
+                                <a href="https://wa.me/{{ b.phone }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    style="color: #258b57; font-wight: 600; text-decoration: underline;">
+                                        +{{ b.phone }} ↗
+                                </a>
                             </p>
 
                             {% if b.notes %}
