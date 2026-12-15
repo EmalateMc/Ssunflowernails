@@ -42,6 +42,15 @@
             if (!date) return;
             const r = await fetch('/slots?day=' + encodeURIComponent(date), {cache:'no-store'});
             if (!r.ok) throw new Error('slots');
+            if (id !== requestId) return;
+            const minDay = r.headers.get('X-Booking-Min-Day');
+            if (minDay) d.min = minDay;
+            const maxDay = r.headers.get('X-Booking-Max-Day');
+            if (maxDay) d.max = maxDay;
+            if (!d.checkValidity()) {
+                h.replaceChildren(new Option('Elige una fecha con al menos dos días de anticipación', ''));
+                return;
+            }
             const slots = await r.json();
             if (!Array.isArray(slots)) throw new Error('slots');
             if (id !== requestId) return;
@@ -52,6 +61,29 @@
         } finally { if (id === requestId) loading = false; }
     }
     d.addEventListener('change', loadSlots);
+    async function refreshDateLimits() {
+        try {
+            const r = await fetch('/slots?day=', {cache:'no-store'});
+            if (!r.ok) return;
+            const minDay = r.headers.get('X-Booking-Min-Day');
+            const maxDay = r.headers.get('X-Booking-Max-Day');
+            if (minDay && minDay > d.min) d.min = minDay;
+            if (maxDay && maxDay > d.max) d.max = maxDay;
+            if (d.value && !d.checkValidity()) {
+                ++requestId;
+                loading = false;
+                d.value = '';
+                h.replaceChildren(new Option('Elige una fecha con al menos dos días de anticipación', ''));
+                show(0, false);
+            }
+        } catch (_) { /* El servidor vuelve a validar al reservar. */ }
+    }
+    window.addEventListener('focus', refreshDateLimits);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshDateLimits();
+    });
+    setInterval(() => { if (!document.hidden) refreshDateLimits(); }, 30000);
+
     const receipt = form.elements.namedItem('receipt');
     receipt.addEventListener('change', () => {
         const file = receipt.files[0];
@@ -62,14 +94,39 @@
         if (validate(step)) show(step+1);
     }));
     form.querySelectorAll('[data-back]').forEach(btn => btn.addEventListener('click', () => show(step-1)));
-    form.addEventListener('submit', e => {
+    let submitting = false;
+    form.addEventListener('submit', async e => {
         if (step < 2) { e.preventDefault(); if (validate(step)) show(step+1); return; }
         for (let i=0;i<panels.length;i++) {
             if (loading && i===0) { e.preventDefault(); show(0); return; }
             const invalid = [...panels[i].querySelectorAll('input,select,textarea')].find(f => !f.checkValidity());
             if (invalid) { e.preventDefault(); show(i); invalid.reportValidity(); return; }
         }
-        if (submit.disabled) e.preventDefault();
+        e.preventDefault();
+        if (submit.disabled || submitting) return;
+        submitting = true;
+        submit.disabled = true;
+        const date = d.value, hour = h.value;
+        let sent = false;
+        try {
+            const r = await fetch('/slots?day=' + encodeURIComponent(date), {cache:'no-store'});
+            if (!r.ok) throw new Error('slots');
+            const slots = await r.json();
+            if (!Array.isArray(slots)) throw new Error('slots');
+            if (date !== d.value || hour !== h.value || !slots.includes(hour)) {
+                show(0);
+                await loadSlots();
+                alert('El horario ya no está disponible o no cumple la anticipación mínima de dos días calendario. Elige otro horario.');
+                return;
+            }
+            if (step !== 2 || [...form.elements].some(f => !f.checkValidity())) return;
+            HTMLFormElement.prototype.submit.call(form);
+            sent = true;
+        } catch (err) {
+            alert('No pudimos verificar el horario. Intenta nuevamente.');
+        } finally {
+            if (!sent) { submitting = false; submit.disabled = false; }
+        }
     });
     // Validación manual para poder revelar un campo inválido de un paso oculto.
     form.noValidate = true;
