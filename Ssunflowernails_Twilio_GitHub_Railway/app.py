@@ -212,8 +212,23 @@ def valid_day(d):
         return False
  
  
-def available(d):
-    if not valid_day(d):
+# Anticipación por días calendario, según la fecha local de Chile.
+BOOKING_NOTICE_DAYS = 2
+
+
+def booking_min_day():
+    return today() + datetime.timedelta(days=BOOKING_NOTICE_DAYS)
+
+
+def has_booking_notice(day):
+    try:
+        return datetime.date.fromisoformat(day) >= booking_min_day()
+    except (ValueError, TypeError):
+        return False
+
+
+def available(d, connection=None):
+    if not valid_day(d) or not has_booking_notice(d):
         return []
 
  # Identificar el día de la semana
@@ -223,27 +238,18 @@ def available(d):
  # Obtener horarios según el día
     daily_hours = WEEKLY_HOURS.get(weekday, [])
 
-    # Consultar reservas y bloqueos
-    with db() as c:
-
-        used = {
-            r[0]
-            for r in c.execute(
-                """
-                SELECT hour FROM bookings WHERE day=?
-                UNION
-                SELECT hour FROM blocked WHERE day=?
-                """,
-                (d, d)
-            )
-        }
-
-        existing = c.execute(
-            "SELECT hour FROM bookings WHERE day=?",
-            (d,)
-        ).fetchall()
-
-    now = datetime.datetime.now(CHILE_TZ)
+    # Reutilizar la transacción de escritura cuando se confirma una cita.
+    if connection is None:
+        c = db()
+    else:
+        c = connection
+    try:
+        used = {r[0] for r in c.execute(
+            'SELECT hour FROM bookings WHERE day=? UNION SELECT hour FROM blocked WHERE day=?', (d, d))}
+        existing = c.execute('SELECT hour FROM bookings WHERE day=?', (d,)).fetchall()
+    finally:
+        if connection is None:
+            c.close()
 
     # Evitar superposición con reservas anteriores
     def overlaps(hour):
@@ -277,10 +283,7 @@ def available(d):
 
         and not overlaps(h)
 
-        and (
-            d != today().isoformat()
-            or h > now.strftime('%H:%M')
-        )
+        and has_booking_notice(d)
     ]
  
 # SEGURIDAD DE FORMULARIOS
@@ -481,6 +484,8 @@ def home():
         photos=photos, weekly=weekly,
         reviews=reviews, review_message=session.pop('review_message', None),
         today=today().isoformat(),
+        booking_min_day=booking_min_day().isoformat(),
+        booking_max_day=(today() + datetime.timedelta(days=90)).isoformat(),
  
         name=os.getenv(
             'STUDIO_NAME',
@@ -521,9 +526,11 @@ def home():
  
 @app.get('/slots')
 def slots():
-    return jsonify(
-        available(request.args.get('day', ''))
-    )
+    response = jsonify(available(request.args.get('day', '')))
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['X-Booking-Min-Day'] = booking_min_day().isoformat()
+    response.headers['X-Booking-Max-Day'] = (today() + datetime.timedelta(days=90)).isoformat()
+    return response
  
 # REGISTRAR RESERVAS
  
@@ -590,6 +597,9 @@ def book():
     b['phone'] = normalize_phone('569' + b['phone'])
     b['manage_token'] = secrets.token_urlsafe(32)
     b['consent'] = int(request.form.get('consent') == 'yes')
+    if not has_booking_notice(b['day']):
+        flash('Debes reservar con al menos dos días calendario de anticipación.')
+        return redirect('/#agenda')
     if (
         not all(b[k] for k in ('name', 'phone'))
         or b['service'] not in SERVICES
@@ -617,17 +627,10 @@ def book():
         with db() as c:
             c.execute('BEGIN IMMEDIATE')
  
-            blocked = c.execute(
-                """
-                SELECT 1 FROM blocked
-                WHERE day=? AND hour=?
-                """,
-                (b['day'], b['hour'])
-            ).fetchone()
- 
-            if blocked:
+            # Revalidar bajo el bloqueo de escritura, después de cargar archivos.
+            if b['hour'] not in available(b['day'], connection=c):
                 raise sqlite3.IntegrityError()
- 
+
             b['id'] = c.execute(
                 """
                 INSERT INTO bookings (
@@ -645,7 +648,7 @@ def book():
  
     except sqlite3.IntegrityError:
         for f in saved: (PRIVATE / f).unlink(missing_ok=True)
-        flash('Ese horario ya está ocupado.')
+        flash('El horario ya no está disponible o no cumple la anticipación mínima de dos días calendario.')
         return redirect('/#agenda')
  
     session['booking_calendar'] = calendar_url(b)
@@ -824,7 +827,7 @@ def manage():
 # INICIAR SERVIDOR
  
 from booking_changes import install_changes
-install_changes(app, db, csrf, cutoff, start_time, available, valid_day, today, enqueue, calendar_url, management_url, CHILE_TZ, HOURS)
+install_changes(app, db, csrf, cutoff, start_time, available, valid_day, today, enqueue, calendar_url, management_url, CHILE_TZ, HOURS, booking_min_day=booking_min_day)
 from conexiones import install
 install(app, db)
 
