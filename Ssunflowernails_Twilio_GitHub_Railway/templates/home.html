@@ -193,6 +193,11 @@
             </div>
 
 
+            <aside class="booking-notice" id="booking-notice">
+                <strong>Reserva con anticipación</strong>
+                <p>Agenda tu cita con al menos dos días de anticipación. No se permiten reservas para el mismo día ni para el día siguiente. La agenda se actualiza a medianoche, según la hora de Chile. Los domingos no atendemos.</p>
+            </aside>
+
             <!-- Mensajes del sistema -->
 
             {% for m in get_flashed_messages() %}
@@ -272,7 +277,9 @@
                         type="date"
                         name="day"
                         id="day"
-                        min="{{ today }}"
+                        min="{{ booking_min_day }}"
+                        max="{{ booking_max_day }}"
+                        aria-describedby="booking-notice"
                         required
                     >
 
