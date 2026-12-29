@@ -294,7 +294,7 @@
                                 <a href="https://wa.me/{{ b.phone }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    style="color: #258b57; font-wight: 600; text-decoration: underline;">
+                                    style="color: #258b57; font-weight: 600; text-decoration: underline;">
                                         +{{ b.phone }} ↗
                                 </a>
                             </p>
@@ -515,42 +515,43 @@
              BLOQUEAR HORARIOS
         =============================== -->
 
+            <h2>Horarios de atención vigentes</h2>
+            <article>
+                {% for label, day_index in [('Lunes',0),('Martes',1),('Miércoles',2),('Jueves',3),('Viernes',4),('Sábado',5),('Domingo',6)] %}
+                <p><strong>{{ label }}:</strong> {{ weekly_hours[day_index]|join(', ') if weekly_hours[day_index] else 'Cerrado' }}</p>
+                {% endfor %}
+                <p>Las reservas anteriores conservan su fecha y hora.</p>
+            </article>
             <h2>Bloquear horario</h2>
-
-            <form method="post" action="/manage">
-
-                <input
-                    type="hidden"
-                    name="csrf"
-                    value="{{ csrf() }}"
-                >
-
-                <input
-                    type="hidden"
-                    name="action"
-                    value="block"
-                >
-
-                <input
-                    type="date"
-                    name="day"
-                    required
-                >
-
-                <select name="hour">
-
-                    {% for h in hours %}
-
-                        <option>{{ h }}</option>
-
-                    {% endfor %}
-
-                </select>
-
-                <button>Bloquear</button>
-
+            <form method="post" action="/manage" id="block-form">
+                <input type="hidden" name="csrf" value="{{ csrf() }}">
+                <input type="hidden" name="action" value="block">
+                <label>Fecha<input type="date" name="day" id="block-day" min="{{ admin_today }}" max="{{ admin_max_day }}" required></label>
+                <label>Horario<select name="hour" id="block-hour" required disabled><option value="">Selecciona una fecha</option></select></label>
+                <p id="block-help" role="status"></p>
+                <button id="block-submit" disabled>Bloquear</button>
             </form>
-
+            <script>
+            (() => {
+                const schedule = {{ weekly_hours|tojson }};
+                const date = document.getElementById('block-day');
+                const hour = document.getElementById('block-hour');
+                const button = document.getElementById('block-submit');
+                const help = document.getElementById('block-help');
+                function update() {
+                    const weekday = date.value && date.checkValidity() ? (new Date(date.value + 'T12:00:00Z').getUTCDay() + 6) % 7 : null;
+                    const slots = weekday === null ? [] : (schedule[weekday] || []);
+                    hour.replaceChildren(new Option(weekday === null ? 'Selecciona una fecha' : slots.length ? 'Selecciona un horario' : 'Día cerrado', ''));
+                    slots.forEach(h => hour.add(new Option(h, h)));
+                    hour.disabled = !slots.length;
+                    button.disabled = true;
+                    help.textContent = weekday !== null && !slots.length ? 'No hay atención este día.' : '';
+                }
+                date.addEventListener('change', update);
+                hour.addEventListener('change', () => { button.disabled = !hour.value; });
+                update();
+            })();
+            </script>
 
             <!-- Horarios bloqueados -->
 
