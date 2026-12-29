@@ -166,23 +166,15 @@
                 <small>OPENING HOURS</small>
                 <h3>Horarios de atención</h3>
 
+                {% for label, day_index in [('Lunes',0),('Martes',1),('Miércoles',2),('Jueves',3),('Viernes',4),('Sábado',5),('Domingo',6)] %}
                 <div class="opening-hours-row">
-                    <strong>Lunes y martes</strong>
-                    <span>09:00, 11:00, 13:00, 15:00, 17:00 y 19:00 hrs.</span>
+                    <strong>{{ label }}</strong>
+                    <span>{{ (weekly_hours[day_index]|join(', ') ~ ' hrs.') if weekly_hours[day_index] else 'Cerrado · Día de descanso' }}</span>
                 </div>
-
-                <div class="opening-hours-row">
-                    <strong>Miércoles a sábado</strong>
-                    <span>17:00 y 19:00 hrs.</span>
-                </div>
-
-                <div class="opening-hours-row">
-                    <strong>Domingo</strong>
-                    <span>Cerrado · Día de descanso</span>
-                </div>
+                {% endfor %}
 
                 <p class="opening-hours-note">
-                    Atención previa reserva. Cada cita dura 2 horas.
+                    Atención previa reserva. La duración de cada cita depende del servicio y diseño elegido.
                     Selecciona tu servicio, fecha y horario disponible.
                 </p>
             </div>
