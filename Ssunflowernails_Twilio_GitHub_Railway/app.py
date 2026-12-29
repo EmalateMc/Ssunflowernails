@@ -62,14 +62,7 @@ SERVICES = {
  
 # HORARIOS DE ATENCIÓN
  
-NORMAL_HOURS = [
- '09:00',
- '11:00',
- '13:00',
- '15:00',
- '17:00',
- '19:00'
-]
+NORMAL_HOURS = ['09:00', '11:30', '13:00', '15:30', '18:00', '20:00']
 
 WEEKLY_HOURS = {
  0: NORMAL_HOURS,  #Lunes
@@ -227,6 +220,12 @@ def has_booking_notice(day):
         return False
 
 
+def scheduled_hours(d):
+    if not valid_day(d):
+        return []
+    return WEEKLY_HOURS.get(datetime.date.fromisoformat(d).weekday(), [])
+
+
 def available(d, connection=None):
     if not valid_day(d) or not has_booking_notice(d):
         return []
@@ -246,42 +245,16 @@ def available(d, connection=None):
     try:
         used = {r[0] for r in c.execute(
             'SELECT hour FROM bookings WHERE day=? UNION SELECT hour FROM blocked WHERE day=?', (d, d))}
-        existing = c.execute('SELECT hour FROM bookings WHERE day=?', (d,)).fetchall()
     finally:
         if connection is None:
             c.close()
 
-    # Evitar superposición con reservas anteriores
-    def overlaps(hour):
-
-        start = datetime.datetime.fromisoformat(
-            d + 'T' + hour
-        )
-
-        end = start + datetime.timedelta(hours=2)
-
-        for booking in existing:
-
-            other_start = datetime.datetime.fromisoformat(
-                d + 'T' + booking['hour']
-            )
-
-            other_end = other_start + datetime.timedelta(
-                hours=2
-            )
-
-            if start < other_end and other_start < end:
-                return True
-
-        return False
-
+    # Cupos independientes: solo se excluyen horas ocupadas o bloqueadas.
     # Mostrar horarios disponibles
     return [
         h for h in daily_hours
 
         if h not in used
-
-        and not overlaps(h)
 
         and has_booking_notice(d)
     ]
@@ -311,6 +284,7 @@ def protect():
  
 def calendar_url(b):
     start = datetime.datetime.fromisoformat(b['day'] + 'T' + b['hour']).replace(tzinfo=CHILE_TZ)
+    # Duración estimada para Google Calendar; no limita la disponibilidad.
     end = start + datetime.timedelta(hours=2)
     fmt = lambda d: d.astimezone(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     return 'https://calendar.google.com/calendar/render?' + urlencode({
@@ -518,6 +492,7 @@ def home():
             'Rosita 402, Maipú, Santiago'
         ),
  
+        weekly_hours=WEEKLY_HOURS,
         hours_configured=bool(HOURS),
         booking_calendar=session.pop("booking_calendar", None), booking_manage=session.pop("booking_manage", None)
     )
@@ -703,7 +678,7 @@ def admin():
                 'SELECT * FROM blocked ORDER BY day, hour'
             ).fetchall(),
  
-            hours=HOURS, cutoff_hours=cutoff(c), requests=c.execute("SELECT r.*, b.name, b.day AS old_day, b.hour AS old_hour FROM change_requests r LEFT JOIN bookings b ON b.id=r.booking_id WHERE r.status='pending' ORDER BY r.created").fetchall()
+            hours=HOURS, weekly_hours=WEEKLY_HOURS, admin_today=today().isoformat(), admin_max_day=(today()+datetime.timedelta(days=90)).isoformat(), cutoff_hours=cutoff(c), requests=c.execute("SELECT r.*, b.name, b.day AS old_day, b.hour AS old_hour FROM change_requests r LEFT JOIN bookings b ON b.id=r.booking_id WHERE r.status='pending' ORDER BY r.created").fetchall()
         )
  
 # ADMINISTRAR RESERVAS Y FOTOGRAFÍAS
@@ -783,7 +758,7 @@ def manage():
  
             if (
                 valid_day(request.form['day'])
-                and request.form['hour'] in HOURS
+                and request.form['hour'] in scheduled_hours(request.form['day'])
             ):
                 c.execute(
                     'INSERT OR IGNORE INTO blocked VALUES(?,?)',
@@ -793,6 +768,9 @@ def manage():
                     )
                 )
  
+            else:
+                flash('El horario no corresponde a la fecha seleccionada.')
+
         # DESBLOQUEAR HORARIO
  
         elif action == 'unblock':
