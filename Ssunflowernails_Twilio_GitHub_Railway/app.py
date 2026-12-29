@@ -74,10 +74,10 @@ NORMAL_HOURS = [
 WEEKLY_HOURS = {
  0: NORMAL_HOURS,  #Lunes
  1: NORMAL_HOURS,  #Martes
- 2: ['17:30', '19:30'],  #Miercoles
- 3: ['17:30', '19:30'],  #Jueves
- 4: ['17:30', '19:30'],  #Viernes
- 5: ['17:30', '19:30'],  #Sabado
+ 2: ['17:00', '19:00'],  #Miercoles
+ 3: ['17:00', '19:00'],  #Jueves
+ 4: ['17:00', '19:00'],  #Viernes
+ 5: ['17:00', '19:00'],  #Sabado
  6: []             # Domingo: cerrado
 }
 
